@@ -23,6 +23,7 @@ help:
     - "<yellow>/skills set <class> [player]</yellow> <gray>- призначити клас (адмін)"
     - "<yellow>/skills addxp <amount> [player]</yellow> <gray>- видати досвід (адмін)"
     - "<yellow>/skills particles [on|off]</yellow> <gray>- перемкнути частинки стійок воїна"
+    - "<yellow>/skills stances</yellow> <gray>- обрати пул стійок воїна"
     - "<yellow>/skills reload</yellow> <gray>- перезавантажити конфіг і мову (адмін)"
 
 # Відображувані назви класів (для гравців, MiniMessage).
@@ -111,8 +112,8 @@ warrior:
     sunder: "<color:#6A3FA0>Злам</color>"
     riposte: "<color:#DCDCDC>Відповідь</color>"
   warcry-names:
-    roar: "Рев"
-    hold: "Стійте!"
+    menace: "Погроза"
+    bulwark: "Оплот"
     dash: "Ривок"
     spear: "Спис вперед"
     whirlwind: "Вихор"
@@ -151,6 +152,16 @@ warrior:
   warcry-fervor: "<red>Замало Запалу — потрібно <yellow><fervor></yellow>."
   particles-on: "<green>Частинки воїна увімкнено."
   particles-off: "<gray>Частинки воїна вимкнено. Звукові підказки лишаються."
+  # Меню пулу стійок (/skills stances). <used>/<max> — зайняті та всі слоти пулу.
+  pool-title: "<dark_gray>Пул стійок <gray>(<yellow><used></yellow>/<yellow><max></yellow>)"
+  pool-in: "<green>✔ У вашому пулі — натисніть, щоб прибрати"
+  pool-add: "<gray>Натисніть, щоб додати до пулу"
+  pool-locked: "<red>Заблоковано — потрібен воїн рівня <yellow><level></yellow>"
+  pool-affinity: "<dark_gray>Найкраще з <gray><weapon></gray>"
+  pool-full: "<red>Ваш пул заповнений (<yellow><max></yellow>). Спершу приберіть одну."
+  pool-added: "<green>Додано <stance> <green>до вашого пулу."
+  pool-removed: "<gray>Прибрано <stance> <gray>з вашого пулу."
+  pool-not-warrior: "<red>Лише воїн може обрати пул стійок."
 
 # Рунар: карбування чарів через оздоблення обладунку.
 runes:

@@ -15,6 +15,12 @@ attributes:
 charged:
   attack_damage: 1.0
 
+# Works with any melee weapon; a sword swings it fastest.
+affinity:
+  weapon: SWORD
+  attributes:
+    attack_speed: 0.2
+
 combat:
   glance-chance: 0.15
   stun-chance: 0.05
@@ -26,12 +32,15 @@ particles:
   count: 6
   size: 1.0
 
-# Рев: hostiles flee and are weakened, you get Strength.
+# Погроза — a PASSIVE cry (level 1): no shout, always on. Nearby foes wilt the harder you press and
+# the higher your Fervor, and your own Strength answers once you are charged. Deliberately modest —
+# an amplifier of -1 stays off at low Fervor and only bites as it fills (scale-with-fervor).
 warcry:
-  id: roar
-  duration-seconds: 6
-  self-effects:
-    strength: 1
+  id: menace
+  passive: true
+  radius: 6
+  scale-with-fervor: 2
   hostile-effects:
-    weakness: 0
-  traits: [FLEE]
+    weakness: -1
+  self-effects:
+    strength: -1

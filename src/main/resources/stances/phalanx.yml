@@ -3,7 +3,7 @@
 id: phalanx
 name: "<color:#C89B3C>Стіна</color>"
 icon: TRIDENT
-applies-to: [TRIDENT]
+applies-to: [MELEE]
 min-level: 2
 
 attributes:
@@ -13,6 +13,12 @@ attributes:
 
 charged:
   entity_interaction_range: 0.5
+
+# Works with any melee weapon; a trident (a true spear) reaches furthest.
+affinity:
+  weapon: TRIDENT
+  attributes:
+    entity_interaction_range: 0.5
 
 combat:
   parry-chance: 0.15
@@ -33,9 +39,11 @@ particles:
   count: 7
   size: 1.0
 
-# Спис вперед: a frontal cone is knocked back and rooted; allies behind you harden.
+# Спис вперед (level 2, ACTIVE): a frontal cone is knocked back and rooted; allies behind you harden.
 warcry:
   id: spear
+  cooldown-seconds: 30
+  min-fervor: 25
   duration-seconds: 5
   hostile-effects:
     slowness: 5

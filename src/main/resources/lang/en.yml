@@ -24,6 +24,7 @@ help:
     - "<yellow>/skills set <class> [player]</yellow> <gray>- assign a class (admin)"
     - "<yellow>/skills addxp <amount> [player]</yellow> <gray>- grant XP (admin)"
     - "<yellow>/skills particles [on|off]</yellow> <gray>- toggle warrior stance particles"
+    - "<yellow>/skills stances</yellow> <gray>- choose your warrior stance pool"
     - "<yellow>/skills reload</yellow> <gray>- reload config and language (admin)"
 
 # Display names for classes (user-facing, MiniMessage).
@@ -112,8 +113,8 @@ warrior:
     sunder: "<color:#6A3FA0>Sunder</color>"
     riposte: "<color:#DCDCDC>Riposte</color>"
   warcry-names:
-    roar: "Roar"
-    hold: "Hold the Line"
+    menace: "Menace"
+    bulwark: "Bulwark"
     dash: "Dash"
     spear: "Spears Forward"
     whirlwind: "Whirlwind"
@@ -152,6 +153,16 @@ warrior:
   warcry-fervor: "<red>Not enough Fervor — you need <yellow><fervor></yellow>."
   particles-on: "<green>Warrior particles enabled."
   particles-off: "<gray>Warrior particles disabled. Sound cues stay on."
+  # The stance-pool menu (/skills stances). <used>/<max> are the filled and total pool slots.
+  pool-title: "<dark_gray>Stance Pool <gray>(<yellow><used></yellow>/<yellow><max></yellow>)"
+  pool-in: "<green>✔ In your pool — click to remove"
+  pool-add: "<gray>Click to add to your pool"
+  pool-locked: "<red>Locked — needs a level <yellow><level></yellow> warrior"
+  pool-affinity: "<dark_gray>Favours a <gray><weapon></gray>"
+  pool-full: "<red>Your pool is full (<yellow><max></yellow>). Remove one first."
+  pool-added: "<green>Added <stance> <green>to your pool."
+  pool-removed: "<gray>Removed <stance> <gray>from your pool."
+  pool-not-warrior: "<red>Only a warrior can choose a stance pool."
 
 # Runesmith: enchant carving via armour trims.
 runes:

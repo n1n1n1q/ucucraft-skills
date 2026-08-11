@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 public final class SkillsCommand implements TabExecutor {
 
     private static final List<String> ROOT = List.of(
-            "help", "class", "minigame", "scroll", "set", "addxp", "particles", "reload");
+            "help", "class", "minigame", "scroll", "set", "addxp", "particles", "stances", "reload");
 
     private final SkillsPlugin plugin;
     private final LangManager lang;
@@ -56,6 +56,7 @@ public final class SkillsCommand implements TabExecutor {
             case "set" -> setCommand(sender, args);
             case "addxp" -> addXpCommand(sender, args);
             case "particles" -> particlesCommand(sender, args);
+            case "stances" -> stancesCommand(sender);
             case "reload" -> reloadCommand(sender);
             case "help" -> help(sender);
             default -> lang.send(sender, "general.unknown-command");
@@ -188,6 +189,15 @@ public final class SkillsCommand implements TabExecutor {
             warriors.effects().toggle(player);
         }
         lang.send(player, wanted ? "warrior.particles-on" : "warrior.particles-off");
+    }
+
+    /** Opens the warrior's stance-pool menu; the warrior-only gate lives in WarriorManager. */
+    private void stancesCommand(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            lang.send(sender, "general.players-only");
+            return;
+        }
+        warriors.openStancePool(player);
     }
 
     private void reloadCommand(CommandSender sender) {

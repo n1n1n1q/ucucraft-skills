@@ -17,7 +17,7 @@ import java.util.Set;
  */
 public record Stance(String id, String name, Material icon, Set<WeaponFamily> weapons, int minLevel,
                      Map<Attribute, Double> attributes, Map<Attribute, Double> charged,
-                     Rolls rolls, Aura aura, Cry cry, Map<String, Double> effects) {
+                     Affinity affinity, Rolls rolls, Aura aura, Cry cry, Map<String, Double> effects) {
 
     /** Chances for the three combat rolls, all clamped by {@code warrior.combat.max-roll-chance}. */
     public record Rolls(double glance, double parry, double stun) {}
@@ -25,8 +25,28 @@ public record Stance(String id, String name, Material icon, Set<WeaponFamily> we
     /** Ambient aura. Shape differs per stance too, because colour alone fails colour-blind players. */
     public record Aura(Particle particle, Color color, Shape shape, int count, double size) {}
 
-    /** The stance's war cry (level 4). Stances without a {@code warcry} block have none. */
-    public record Cry(String id, int durationTicks, double radius,
+    /**
+     * The stance's preferred weapon. A stance functions with any weapon its {@code applies-to}
+     * accepts, but landing its {@code weapon} in hand adds {@code attributes} on top — the reason a
+     * given weapon "benefits more" from a stance without any stance being locked to one weapon.
+     */
+    public record Affinity(WeaponFamily weapon, Map<Attribute, Double> attributes) {
+        public boolean matches(Material material) {
+            return weapon != null && weapon.matches(material) && !attributes.isEmpty();
+        }
+    }
+
+    /**
+     * The stance's war cry. An <b>active</b> cry is shouted with sneak + swap-hand and pays a Fervor
+     * cost on its own cooldown; a <b>passive</b> cry is never shouted — it is an always-on aura whose
+     * amplifiers scale with the warrior's current Fervor ({@code scaleWithFervor}). {@code minLevel}
+     * is the warrior level that unlocks it (defaults to the stance's own). {@code cooldownSeconds},
+     * {@code minFervor} and {@code spendDownTo} are per-cry, falling back to {@code warrior.warcry}
+     * when negative. Stances without a {@code warcry} block have none.
+     */
+    public record Cry(String id, int minLevel, boolean passive, double cooldownSeconds,
+                      double minFervor, double spendDownTo, double scaleWithFervor,
+                      int durationTicks, double radius,
                       Map<PotionEffectType, Integer> self,
                       Map<PotionEffectType, Integer> allies,
                       Map<PotionEffectType, Integer> hostile,
@@ -48,8 +68,21 @@ public record Stance(String id, String name, Material icon, Set<WeaponFamily> we
         return false;
     }
 
+    /** True when the held material is this stance's affinity weapon, so its bonus block applies. */
+    public boolean favours(Material material) {
+        return affinity != null && affinity.matches(material);
+    }
+
     public boolean hasCry() {
         return cry != null;
+    }
+
+    public boolean hasActiveCry() {
+        return cry != null && !cry.passive();
+    }
+
+    public boolean hasPassiveCry() {
+        return cry != null && cry.passive();
     }
 
     public double effect(String key, double fallback) {

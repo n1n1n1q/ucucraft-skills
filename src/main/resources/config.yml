@@ -219,6 +219,14 @@ warrior:
     # The switch cooldown is halved from this level and ignored from the next one.
     cooldown-halved-level: 3
     cooldown-free-level: 4
+    # How many stances a warrior may keep in their cycle pool at each level (neutral is always
+    # available and never counts). Edited in-game with /skills stances. An empty pool falls back to
+    # every unlocked stance, so a warrior who never opens the menu is not stuck on neutral.
+    pool-size:
+      1: 2
+      2: 2
+      3: 3
+      4: 4
   combat:
     # Hard ceiling on glance/parry/stun, so a config typo cannot produce a 100% parry.
     max-roll-chance: 0.35
@@ -287,12 +295,15 @@ warrior:
     boss-bar-cooldown-color: BLUE   # used while a war cry is recharging (the bar shows the cooldown)
     boss-bar-overlay: PROGRESS      # PROGRESS | NOTCHED_6 | NOTCHED_10 | NOTCHED_12 | NOTCHED_20
   warcry:
-    min-level: 4
-    # The input is sneak + swap-hand (F): shout when a cry is ready, otherwise cycle stances.
-    min-fervor: 30           # Fervor needed to shout at all
+    # War cries now belong to their stance and unlock WITH it: each stance's `warcry` block carries
+    # its own `min-level` (default = the stance's unlock level), so the level-1 stances shout from
+    # level 1 and higher-tier stances bring stronger cries. A cry is either ACTIVE (shouted with
+    # sneak + swap-hand) or PASSIVE (`passive: true` — an always-on aura scaling with Fervor, never
+    # shouted). The values below are only FALLBACKS a cry uses when its own block omits them.
+    min-fervor: 30           # Fervor needed to shout at all (per-cry override: warcry.min-fervor)
     spend-down-to: 0         # everything above this is spent; the effect scales with the amount
     min-scale: 0.5           # weakest a cry can come out at
-    cooldown-seconds: 45
+    cooldown-seconds: 45     # per-cry override: warcry.cooldown-seconds
     radius: 8                # used when the stance's warcry block sets no radius
     knockback: 0.8
     debug: false             # true = trace the war-cry pipeline (which gate fails) to the console

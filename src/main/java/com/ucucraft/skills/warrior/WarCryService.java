@@ -56,21 +56,23 @@ public final class WarCryService {
     }
 
     /**
-     * True when a war cry would fire right now — level, warm-up, stance, cooldown and Fervor all pass.
-     * The sneak + swap-hand input shouts when this holds and cycles stances otherwise.
+     * True when an <b>active</b> war cry would fire right now — level, warm-up, stance, cooldown and
+     * Fervor all pass. Passive cries never "fire" (they are always-on auras), so this stays false for
+     * them and the sneak + swap-hand input falls through to a stance cycle.
      */
     public boolean ready(Player warrior) {
-        if (!config.raw().getBoolean("warrior.enabled", true)
-                || stances.level(warrior) < config.raw().getInt("warrior.warcry.min-level", 4)
-                || stances.warmingUp(warrior)
-                || !stances.selected(warrior).hasCry()) {
+        if (!config.raw().getBoolean("warrior.enabled", true) || stances.warmingUp(warrior)) {
+            return false;
+        }
+        Stance stance = stances.selected(warrior);
+        if (!stance.hasActiveCry() || stances.level(warrior) < stance.cry().minLevel()) {
             return false;
         }
         Long readyAt = cooldowns.get(warrior.getUniqueId());
         if (readyAt != null && System.currentTimeMillis() < readyAt) {
             return false;
         }
-        return fervor.atLeast(warrior, config.raw().getDouble("warrior.warcry.min-fervor", 30));
+        return fervor.atLeast(warrior, minFervor(stance));
     }
 
     /** Milliseconds left on this warrior's war-cry cooldown, or 0 when a cry is ready to shout. */
@@ -79,9 +81,31 @@ public final class WarCryService {
         return until == null ? 0 : Math.max(0, until - System.currentTimeMillis());
     }
 
-    /** The full cooldown length in milliseconds — the denominator for the HUD's cooldown bar. */
-    public long cooldownTotalMs() {
-        return Math.round(config.raw().getDouble("warrior.warcry.cooldown-seconds", 45) * 1000);
+    /** The selected cry's cooldown length in ms — the denominator for the HUD's cooldown bar. */
+    public long cooldownTotalMs(Player warrior) {
+        return cryCooldownMs(stances.selected(warrior));
+    }
+
+    /** Per-cry cooldown, falling back to the global {@code warrior.warcry.cooldown-seconds}. */
+    private long cryCooldownMs(Stance stance) {
+        double seconds = stance.hasCry() && stance.cry().cooldownSeconds() >= 0
+                ? stance.cry().cooldownSeconds()
+                : config.raw().getDouble("warrior.warcry.cooldown-seconds", 45);
+        return Math.round(seconds * 1000);
+    }
+
+    /** Per-cry Fervor gate, falling back to the global {@code warrior.warcry.min-fervor}. */
+    private double minFervor(Stance stance) {
+        return stance.hasCry() && stance.cry().minFervor() >= 0
+                ? stance.cry().minFervor()
+                : config.raw().getDouble("warrior.warcry.min-fervor", 30);
+    }
+
+    /** Per-cry spend floor, falling back to the global {@code warrior.warcry.spend-down-to}. */
+    private double spendDownTo(Stance stance) {
+        return stance.hasCry() && stance.cry().spendDownTo() >= 0
+                ? stance.cry().spendDownTo()
+                : config.raw().getDouble("warrior.warcry.spend-down-to", 0);
     }
 
     /** Console trace of the war-cry pipeline; off unless {@code warrior.warcry.debug} is set. */
@@ -97,12 +121,6 @@ public final class WarCryService {
             debug(warrior, "shout blocked: warrior module disabled");
             return false;
         }
-        int minLevel = config.raw().getInt("warrior.warcry.min-level", 4);
-        if (stances.level(warrior) < minLevel) {
-            debug(warrior, "shout blocked: level " + stances.level(warrior) + " < min " + minLevel);
-            lang.send(warrior, "warrior.warcry-locked", Map.of("level", String.valueOf(minLevel)));
-            return false;
-        }
         if (stances.warmingUp(warrior)) {
             debug(warrior, "shout blocked: stance is warming up");
             return false;
@@ -110,9 +128,15 @@ public final class WarCryService {
         // The cry belongs to the stance the player CHOSE, not the one currently in force — sneaking to
         // shout suspends a `no-bonus-while-sneaking` stance (e.g. skirmish) to neutral, which has none.
         Stance stance = stances.selected(warrior);
-        if (!stance.hasCry()) {
-            debug(warrior, "shout blocked: selected stance '" + stance.id() + "' has no war cry");
+        if (!stance.hasCry() || stance.cry().passive()) {
+            debug(warrior, "shout blocked: selected stance '" + stance.id() + "' has no active war cry");
             lang.send(warrior, "warrior.warcry-none");
+            return false;
+        }
+        int minLevel = stance.cry().minLevel();
+        if (stances.level(warrior) < minLevel) {
+            debug(warrior, "shout blocked: level " + stances.level(warrior) + " < min " + minLevel);
+            lang.send(warrior, "warrior.warcry-locked", Map.of("level", String.valueOf(minLevel)));
             return false;
         }
         long now = System.currentTimeMillis();
@@ -122,16 +146,15 @@ public final class WarCryService {
             lang.send(warrior, "warrior.warcry-cooldown", Map.of("seconds", String.valueOf((ready - now) / 1000 + 1)));
             return false;
         }
-        double gate = config.raw().getDouble("warrior.warcry.min-fervor", 30);
+        double gate = minFervor(stance);
         if (!fervor.atLeast(warrior, gate)) {
             debug(warrior, "shout blocked: Fervor " + Math.round(fervor.value(warrior)) + " < gate " + Math.round(gate));
             lang.send(warrior, "warrior.warcry-fervor", Map.of("fervor", String.valueOf(Math.round(gate))));
             return false;
         }
-        cooldowns.put(warrior.getUniqueId(),
-                now + Math.round(config.raw().getDouble("warrior.warcry.cooldown-seconds", 45) * 1000));
+        cooldowns.put(warrior.getUniqueId(), now + cryCooldownMs(stance));
 
-        double spent = fervor.spendAbove(warrior, config.raw().getDouble("warrior.warcry.spend-down-to", 0));
+        double spent = fervor.spendAbove(warrior, spendDownTo(stance));
         double power = fervor.enabled() && fervor.max() > 0
                 ? Math.max(config.raw().getDouble("warrior.warcry.min-scale", 0.5),
                         Math.min(1.0, spent / fervor.max()))
@@ -269,6 +292,52 @@ public final class WarCryService {
             }
         }
         return best;
+    }
+
+    /**
+     * Passive war cries: an always-on aura the warrior never shouts, driven from the warrior tick.
+     * Uses the stance actually in force (a suspended stance has none), and only once the cry's own
+     * {@code min-level} is reached. Each effect's amplifier is its base plus
+     * {@code round(fervorRatio * scale-with-fervor)}; an amplifier below 0 is skipped, so a base of
+     * {@code -1} ramps the effect in only as Fervor climbs. Target rules (PvP, Countries) are reused
+     * from the active cries, so a passive aura never touches allies.
+     */
+    public void passiveTick(Player warrior, long intervalTicks) {
+        if (!config.raw().getBoolean("warrior.enabled", true)) {
+            return;
+        }
+        Stance stance = stances.active(warrior);
+        if (!stance.hasPassiveCry() || stances.level(warrior) < stance.cry().minLevel()) {
+            return;
+        }
+        Stance.Cry cry = stance.cry();
+        double ratio = fervor.ratio(warrior);
+        double scale = cry.scaleWithFervor();
+        int duration = (int) Math.max(20, intervalTicks * 2 + 5);
+        double radius = cryRadius(stance);
+        applyScaled(warrior, cry.self(), ratio, scale, duration);
+        if (!cry.allies().isEmpty()) {
+            for (Player ally : targets.allies(warrior, radius)) {
+                applyScaled(ally, cry.allies(), ratio, scale, duration);
+            }
+        }
+        if (!cry.hostile().isEmpty()) {
+            for (LivingEntity hostile : targets.hostiles(warrior, radius, 0)) {
+                applyScaled(hostile, cry.hostile(), ratio, scale, duration);
+            }
+        }
+    }
+
+    private void applyScaled(LivingEntity entity, Map<PotionEffectType, Integer> effectMap,
+                             double ratio, double scale, int duration) {
+        int bonus = (int) Math.round(ratio * scale);
+        for (Map.Entry<PotionEffectType, Integer> entry : effectMap.entrySet()) {
+            int amplifier = entry.getValue() + bonus;
+            if (amplifier < 0) {
+                continue; // a base of -1 keeps the effect off until Fervor lifts it to 0+
+            }
+            entity.addPotionEffect(new PotionEffect(entry.getKey(), duration, amplifier, true, false, true));
+        }
     }
 
     public void forget(UUID uuid) {

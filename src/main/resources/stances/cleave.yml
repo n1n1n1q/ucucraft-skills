@@ -3,7 +3,7 @@
 id: cleave
 name: "<color:#E07A1F>Розкол</color>"
 icon: IRON_AXE
-applies-to: [AXE]
+applies-to: [MELEE]
 min-level: 3
 
 attributes:
@@ -11,6 +11,12 @@ attributes:
 
 charged:
   attack_damage: 1.0
+
+# Works with any melee weapon; an axe bites deepest.
+affinity:
+  weapon: AXE
+  attributes:
+    attack_damage: 1.5
 
 combat:
   glance-chance: 0.15
@@ -34,9 +40,12 @@ particles:
   count: 10
   size: 1.2
 
-# Вихор: an instant 360° sweep at double cleave power, shredding everything in reach.
+# Вихор (level 3, ACTIVE): an instant 360° sweep at double cleave power, shredding everything in
+# reach. A high-tier cry — expensive and on a long leash, but it clears a room.
 warcry:
   id: whirlwind
+  cooldown-seconds: 40
+  min-fervor: 40
   duration-seconds: 3
-  radius: 5
+  radius: 6
   traits: [SWEEP]

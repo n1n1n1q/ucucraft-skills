@@ -29,22 +29,54 @@ craft, so a blacksmith-forged sword is the natural partner item.
 ## Stances
 
 `applies-to` is a list of weapon families (`SWORD`, `AXE`, `TRIDENT`, `MACE`, plus `MELEE` for any
-of the four and `ANY` for anything). A stance is *suspended* — bonuses off, no cooldown, no switch
-consumed — whenever the held item does not match, and snaps back when re-equipped.
+of the four and `ANY` for anything). Every real stance now ships as `MELEE`, so it functions with
+**any melee weapon** — its base trade always applies. A stance is *suspended* — bonuses off, no
+cooldown, no switch consumed — only when the held item is not a melee weapon at all (e.g. a
+pickaxe), and snaps back when a weapon is re-equipped.
 
-| id | Ukrainian | Weapon | Gain | Cost | Lvl |
+| id | Ukrainian | Affinity | Gain | Cost | Lvl |
 |---|---|---|---|---|---|
-| `neutral` | Вільна | any | — | — | 1 |
-| `onslaught` | Наступ | any melee | +`attack_damage`, +`attack_speed`, **glance chance** (deflects incoming hits) | −`armor`, −`knockback_resistance` | 1 |
-| `guard` | Оборона | any melee | +`armor`, +`knockback_resistance`, **highest parry** | −`attack_damage`, −`movement_speed` | 1 |
-| `skirmish` | Натиск | sword / axe | +`movement_speed`, sprint-attacks always crit | −`armor_toughness`, no bonus while sneaking | 2 |
-| `phalanx` | Стіна | trident (spear) | +`entity_interaction_range`, bonus damage vs targets moving **toward** you | −`attack_speed`, −`movement_speed` | 2 |
+| `neutral` | Вільна | — | — | — | 1 |
+| `onslaught` | Наступ | sword | +`attack_damage`, +`attack_speed`, **glance chance** (deflects incoming hits) | −`armor`, −`knockback_resistance` | 1 |
+| `guard` | Оборона | sword | +`armor`, +`knockback_resistance`, **highest parry** | −`attack_damage`, −`movement_speed` | 1 |
+| `skirmish` | Натиск | sword | +`movement_speed`, sprint-attacks always crit | −`armor_toughness`, no bonus while sneaking | 2 |
+| `phalanx` | Стіна | trident | +`entity_interaction_range`, bonus damage vs targets moving **toward** you | −`attack_speed`, −`movement_speed` | 2 |
 | `cleave` | Розкол | axe | splash `cleave-percent` to `cleave-max-targets`, armor-shred stacks, **glance chance** (deflects incoming hits) | −`attack_speed`, double durability cost | 3 |
 | `sunder` | Злам | mace | +smash radius, Slowness on hit, **highest stun** | −`movement_speed`, −`attack_speed` | 3 |
 | `riposte` | Відповідь | sword | parry opens a crit window; parries refund Fervor | −`armor` | 3 |
 
 Which level unlocks what comes from `warrior.levels.<n>.stances` in `config.yml`; a stance's own
 `min-level` is only the fallback when config does not list it.
+
+### Weapon affinity
+
+Every stance works with any melee weapon, but each names an **affinity** weapon that adds a bonus
+attribute block on top when it is the one in hand — the reason some weapons "benefit more" from a
+stance without any stance being locked to one weapon. The affinity is a pure bonus: an unknown or
+server-unsupported affinity weapon (e.g. `MACE` before 1.21) is simply dropped and the stance still
+loads and functions. Affinity attributes scale with `magnitude` exactly like the base trade, and go
+through the same [`StanceApplier`](../src/main/java/com/ucucraft/skills/warrior/StanceApplier.java),
+so they are stripped on switch, suspend, quit and reload like everything else.
+
+```yaml
+affinity:
+  weapon: SWORD          # SWORD | AXE | TRIDENT | MACE (a single family)
+  attributes:
+    attack_speed: 0.2    # added only while a sword is held
+```
+
+## Stance pool (loadout)
+
+A warrior does not cycle through *every* unlocked stance — they keep a small **pool**, and
+sneak + swap-hand cycles only that pool (neutral is always in it and never counts). The pool size
+grows with level (`warrior.stance.pool-size` — `2 / 2 / 3 / 4` by default). It is edited in-game
+through a menu opened with **`/skills stances`** (warrior-only): a chest of every stance where a
+click toggles it in or out, gated by the player's level and the pool cap. The pool lives in the
+player's PDC (persists across relog); an empty pool falls back to every unlocked stance, so a fresh
+warrior who never opens the menu is never stuck on neutral. The menu is
+[`StanceMenu`](../src/main/java/com/ucucraft/skills/warrior/StanceMenu.java); all the rules live in
+[`StanceService`](../src/main/java/com/ucucraft/skills/warrior/StanceService.java) (`pool`,
+`poolCapacity`, `togglePool`, `cycleStances`).
 
 ## Combat rolls: glance, parry, stun
 
@@ -111,9 +143,10 @@ honesty:
 
 ## Switching
 
-- **sneak + swap-hand (F)** — the warrior's one gesture: it shouts a war cry when one is ready
-  (below), otherwise it cycles to the next stance available for the held weapon. There is no picker
-  GUI. So once you have enough Fervor for a cry, sneak + F fires it instead of cycling.
+- **sneak + swap-hand (F)** — the warrior's one gesture: it shouts an **active** war cry when one is
+  ready (below), otherwise it cycles to the next stance in the player's pool (see *Stance pool*). So
+  once you have enough Fervor for an active cry, sneak + F fires it instead of cycling; a passive-cry
+  stance always cycles. The **`/skills stances`** menu is the pool picker, not a switch GUI.
 - A switch has a `warrior.stance.warmup-ticks` (20) telegraph: rising helix in the *new* stance's
   colour + sound, **no bonuses applied** during it, cancelled if you take damage. You cannot flip
   into `guard` mid-swing for free.
@@ -131,27 +164,41 @@ attribute block and the aura brightens. A war cry consumes it.
 `warrior.fervor.enabled: false` removes the bar, the charged tier and the Fervor gates; war cries
 fall back to a plain cooldown.
 
-## War cries (level 4) — one per stance
+## War cries — one per stance, unlocked with the stance
 
-Each stance has its own cry in its own file, so level 4 re-reads the whole stance list instead of
-adding one generic shout. Trigger: **sneak + swap-hand (F)** — the same key that cycles stances.
-When a cry is ready (level 4, not warming up, the selected stance has a cry, off cooldown, and
-Fervor ≥ `min-fervor`) that gesture shouts; otherwise it falls through to a stance cycle. Cost:
-all Fervor above `spend-down-to`, gated by `min-fervor`; the effect scales with the amount spent
-(never below `min-scale`), plus `cooldown-seconds`. The cry is announced in chat to the caster
-(`warrior.warcry-used`) and to every player within its radius (`warrior.warcry-broadcast`), and
-bursts a radius-filling cloud of the stance's colour with the `warcry` sound.
+Each stance has its own cry in its own file, and a cry unlocks **with its stance**, not at a fixed
+class level: the `warcry` block's `min-level` defaults to the stance's own unlock level, so the
+level-1 stances shout from level 1 and higher-tier stances bring stronger cries. First cries are
+deliberately modest; the level-3 cries (whirlwind, quake, duel) are the payoff. Every cost and
+cooldown is **per-cry** — `cooldown-seconds`, `min-fervor`, `spend-down-to` in the stance file, each
+falling back to the global `warrior.warcry.*` only when omitted.
 
-| stance | Cry | Effect | Traits |
-|---|---|---|---|
-| `neutral` | — | none (nothing to shout about) | — |
-| `onslaught` | **Рев** | Hostiles scatter + Weakness; you gain Strength. | `FLEE` |
-| `guard` | **Стійте!** | Allies get Resistance + Absorption scaled off your `armor`; hostiles retarget you. | `TAUNT` |
-| `skirmish` | **Ривок** | Speed III + knockback immunity for you and allies; your next hit stuns. | `STUN_NEXT_HIT` |
-| `phalanx` | **Спис вперед** | Frontal cone: knockback + root on everything approaching; allies get Resistance. | `CONE`, `KNOCKBACK` |
-| `cleave` | **Вихор** | Instant 360° sweep at `cleave-percent` × 2, applying shred to everything in reach. | `SWEEP` |
-| `sunder` | **Землетрус** | Ground shockwave: stuns every grounded target in radius (still DR-gated). | `SHOCKWAVE` |
-| `riposte` | **Виклик** | Open a formal **duel** with the nearest player (see below). | `DUEL` |
+A cry is one of two kinds:
+
+- **Active** — shouted with **sneak + swap-hand (F)**, the same key that cycles stances. When an
+  active cry is ready (off cooldown, Fervor ≥ its `min-fervor`, the selected stance's cry unlocked,
+  not warming up) that gesture shouts; otherwise it falls through to a stance cycle. Cost: all Fervor
+  above `spend-down-to`, and the effect scales with the amount spent (never below `min-scale`). The
+  cry is announced to the caster (`warrior.warcry-used`) and everyone within its radius
+  (`warrior.warcry-broadcast`), and bursts a radius-filling cloud of the stance's colour with the
+  `warcry` sound.
+- **Passive** (`passive: true`) — never shouted. It is an always-on aura driven from the warrior
+  tick: every effect's amplifier is its base plus `round(fervorRatio × scale-with-fervor)`, so it
+  **scales with current Fervor**. An amplifier below 0 is skipped, so a base of `-1` keeps the effect
+  off at low Fervor and ramps it in only as Fervor climbs. A passive cry never fires on sneak + F, so
+  that gesture always cycles the pool for a passive stance. Target rules (PvP, Countries) are reused
+  from the active cries, so a passive aura never touches allies.
+
+| stance | Cry | Kind | Lvl | Effect | Traits |
+|---|---|---|---|---|---|
+| `neutral` | — | — | — | none | — |
+| `onslaught` | **Погроза** | passive | 1 | Nearby foes take Weakness and you gain Strength, both scaling with Fervor. | — |
+| `guard` | **Оплот** | passive | 1 | You and nearby allies gain Resistance scaling with Fervor. | — |
+| `skirmish` | **Ривок** | active | 2 | Speed + knockback immunity for you and allies; your next hit stuns. | `STUN_NEXT_HIT` |
+| `phalanx` | **Спис вперед** | active | 2 | Frontal cone: knockback + root on everything approaching; allies get Resistance. | `CONE`, `KNOCKBACK` |
+| `cleave` | **Вихор** | active | 3 | Instant 360° sweep at `cleave-percent` × 2, applying shred to everything in reach. | `SWEEP` |
+| `sunder` | **Землетрус** | active | 3 | Ground shockwave: stuns every grounded target in radius (still DR-gated). | `SHOCKWAVE` |
+| `riposte` | **Виклик** | active | 3 | Open a formal **duel** with the nearest player (see below). | `DUEL` |
 
 Potion effects (`self-effects`, `ally-effects`, `hostile-effects`) and temporary attribute buffs
 (`buff-attributes`) are pure data; the traits above are the named behaviours the code implements.
@@ -269,6 +316,10 @@ attributes:                             # the trade — gain and cost together
   armor: -2.0
 charged:                                # added above warrior.fervor.charge-threshold
   attack_damage: 1.0
+affinity:                               # optional: a bonus block for the stance's native weapon
+  weapon: SWORD                         # SWORD | AXE | TRIDENT | MACE
+  attributes:
+    attack_speed: 0.2                   # added only while a sword is held
 combat:
   glance-chance: 0.15
   parry-chance: 0.0
@@ -282,14 +333,21 @@ particles:
   count: 6
   size: 1.0
 warcry:
-  id: roar                              # lang key warrior.warcry-names.<id>
+  id: menace                            # lang key warrior.warcry-names.<id>
+  min-level: 1                          # unlock level; defaults to the stance's own
+  passive: true                         # true = always-on aura scaling with Fervor (never shouted)
+  scale-with-fervor: 2                  # passive only: extra amplifier at full Fervor
+  radius: 6                             # 0 = use warrior.warcry.radius
+  # Active cries only (ignored when passive): per-cry cost/cooldown, falling back to warrior.warcry
+  cooldown-seconds: 25
+  min-fervor: 20
+  spend-down-to: 0
   duration-seconds: 6
-  radius: 8                             # 0 = use warrior.warcry.radius
-  self-effects: { strength: 1 }
+  self-effects: { strength: -1 }        # amplifier -1 stays off until Fervor lifts it (passive)
   ally-effects: {}
-  hostile-effects: { weakness: 0 }
+  hostile-effects: { weakness: -1 }
   buff-attributes: {}                   # temporary attribute modifiers, stripped when it ends
-  traits: [FLEE]                        # FLEE TAUNT SWEEP SHOCKWAVE CONE DUEL STUN_NEXT_HIT KNOCKBACK
+  traits: []                            # FLEE TAUNT SWEEP SHOCKWAVE CONE DUEL STUN_NEXT_HIT KNOCKBACK
 ```
 
 Then add its name to `lang/*.yml` (`warrior.stance-names.<id>`, `warrior.warcry-names.<cry>`) and

@@ -3,7 +3,7 @@
 id: riposte
 name: "<color:#DCDCDC>Відповідь</color>"
 icon: NETHERITE_SWORD
-applies-to: [SWORD]
+applies-to: [MELEE]
 min-level: 3
 
 attributes:
@@ -11,6 +11,12 @@ attributes:
 
 charged:
   attack_damage: 1.0
+
+# Works with any melee weapon; the duellist's craft is sharpest with a sword.
+affinity:
+  weapon: SWORD
+  attributes:
+    attack_damage: 1.5
 
 combat:
   parry-chance: 0.20
@@ -33,9 +39,11 @@ particles:
   count: 6
   size: 0.9
 
-# Виклик: challenge the nearest player to a formal duel (warrior.combat.duel).
+# Виклик (level 3, ACTIVE): challenge the nearest player to a formal duel (warrior.combat.duel).
 warcry:
   id: challenge
+  cooldown-seconds: 60
+  min-fervor: 30
   duration-seconds: 10
   radius: 8
   traits: [DUEL]

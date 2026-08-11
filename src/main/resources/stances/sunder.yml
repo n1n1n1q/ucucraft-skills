@@ -3,7 +3,7 @@
 id: sunder
 name: "<color:#6A3FA0>Злам</color>"
 icon: MACE
-applies-to: [MACE]
+applies-to: [MELEE]
 min-level: 3
 
 attributes:
@@ -13,6 +13,13 @@ attributes:
 
 charged:
   attack_damage: 1.5
+
+# Works with any melee weapon; a mace (1.21+) lands the heaviest smash. If MACE is missing on the
+# server the affinity is simply dropped — the stance still loads.
+affinity:
+  weapon: MACE
+  attributes:
+    attack_damage: 1.0
 
 combat:
   stun-chance: 0.30
@@ -32,11 +39,14 @@ particles:
   count: 8
   size: 1.3
 
-# Землетрус: every grounded target in radius is stunned (still DR-gated).
+# Землетрус (level 3, ACTIVE): every grounded target in radius is stunned (still DR-gated). A
+# high-tier control cry — the reason to give up nearly all your mobility.
 warcry:
   id: quake
+  cooldown-seconds: 45
+  min-fervor: 40
   duration-seconds: 2
-  radius: 6
+  radius: 7
   hostile-effects:
     slowness: 2
   traits: [SHOCKWAVE]

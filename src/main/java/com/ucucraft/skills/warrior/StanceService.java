@@ -42,6 +42,7 @@ public final class StanceService {
     private final FervorService fervor;
     private final StanceEffects effects;
     private final NamespacedKey stanceKey;
+    private final NamespacedKey poolKey;
     private final Map<UUID, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Warmup> warmups = new HashMap<>();
     private volatile StancePolicy policy = (player, stance) -> true;
@@ -58,6 +59,7 @@ public final class StanceService {
         this.fervor = fervor;
         this.effects = effects;
         this.stanceKey = new NamespacedKey(plugin, "warrior_stance");
+        this.poolKey = new NamespacedKey(plugin, "warrior_pool");
     }
 
     /** Replace the policy deciding which stances are legal for a player. */
@@ -120,9 +122,105 @@ public final class StanceService {
         return available;
     }
 
-    /** Cycles to the next stance available for the held weapon. */
-    public void cycle(Player player) {
+    // ---- Stance pool (loadout) ---------------------------------------------------------------
+    //
+    // A warrior keeps a small pool of stances they can cycle between; its size grows with level
+    // (`warrior.stance.pool-size`). Neutral is always cyclable and never counts against the pool.
+    // The pool is edited through StanceMenu and stored in the player's PDC so it survives relog.
+
+    /** The stance ids in the player's pool, filtered to ids that still exist in the registry. */
+    public List<String> pool(Player player) {
+        String raw = player.getPersistentDataContainer().get(poolKey, PersistentDataType.STRING);
+        if (raw == null || raw.isBlank()) {
+            return new ArrayList<>();
+        }
+        List<String> ids = new ArrayList<>();
+        for (String id : raw.split(",")) {
+            String trimmed = id.trim().toLowerCase();
+            if (!trimmed.isEmpty() && !trimmed.equals(registry.neutral().id())
+                    && registry.get(trimmed) != null && !ids.contains(trimmed)) {
+                ids.add(trimmed);
+            }
+        }
+        return ids;
+    }
+
+    /** How many non-neutral stances the player's level lets them keep in their pool. */
+    public int poolCapacity(int level) {
+        int fallback = level >= 4 ? 4 : level >= 3 ? 3 : 2;
+        return Math.max(1, config.raw().getInt("warrior.stance.pool-size." + Math.max(1, level), fallback));
+    }
+
+    public boolean inPool(Player player, Stance stance) {
+        return stance != null && pool(player).contains(stance.id());
+    }
+
+    public boolean poolFull(Player player) {
+        return pool(player).size() >= poolCapacity(level(player));
+    }
+
+    /**
+     * Toggles a stance in the player's pool. Neutral cannot be toggled (always available); adding is
+     * refused when the stance is above the player's level or the pool is full. Returns true when the
+     * pool changed, and reports the reason to the player when it did not.
+     */
+    public boolean togglePool(Player player, Stance stance) {
+        if (stance == null || stance.id().equals(registry.neutral().id())) {
+            return false;
+        }
+        List<String> ids = pool(player);
+        if (ids.remove(stance.id())) {
+            savePool(player, ids);
+            lang.send(player, "warrior.pool-removed", Map.of("stance", displayName(stance)));
+            return true;
+        }
+        if (stance.minLevel() > level(player)) {
+            lang.send(player, "warrior.stance-locked",
+                    Map.of("stance", displayName(stance), "level", String.valueOf(stance.minLevel())));
+            return false;
+        }
+        if (ids.size() >= poolCapacity(level(player))) {
+            lang.send(player, "warrior.pool-full",
+                    Map.of("max", String.valueOf(poolCapacity(level(player)))));
+            return false;
+        }
+        ids.add(stance.id());
+        savePool(player, ids);
+        lang.send(player, "warrior.pool-added", Map.of("stance", displayName(stance)));
+        return true;
+    }
+
+    private void savePool(Player player, List<String> ids) {
+        if (ids.isEmpty()) {
+            player.getPersistentDataContainer().remove(poolKey);
+        } else {
+            player.getPersistentDataContainer().set(poolKey, PersistentDataType.STRING, String.join(",", ids));
+        }
+    }
+
+    /**
+     * The stances sneak + swap-hand cycles through: neutral plus the player's pooled stances that
+     * their level and held weapon allow. An empty pool falls back to every available stance, so a
+     * fresh warrior is never stuck on neutral until they open the menu.
+     */
+    public List<Stance> cycleStances(Player player) {
         List<Stance> available = availableFor(player);
+        List<String> ids = pool(player);
+        if (ids.isEmpty()) {
+            return available;
+        }
+        List<Stance> out = new ArrayList<>();
+        for (Stance stance : available) {
+            if (stance.id().equals(registry.neutral().id()) || ids.contains(stance.id())) {
+                out.add(stance);
+            }
+        }
+        return out;
+    }
+
+    /** Cycles to the next stance in the player's chosen pool for the held weapon. */
+    public void cycle(Player player) {
+        List<Stance> available = cycleStances(player);
         if (available.size() < 2) {
             lang.send(player, "warrior.stance-none");
             return;
@@ -241,6 +339,12 @@ public final class StanceService {
         stance.attributes().forEach((attribute, value) -> desired.merge(attribute, value * magnitude, Double::sum));
         if (fervor.charged(player)) {
             stance.charged().forEach((attribute, value) -> desired.merge(attribute, value * magnitude, Double::sum));
+        }
+        // Every stance works with any weapon its `applies-to` accepts; holding its affinity weapon
+        // adds the bonus block on top — the reason some weapons benefit more from a given stance.
+        if (stance.favours(player.getInventory().getItemInMainHand().getType())) {
+            stance.affinity().attributes()
+                    .forEach((attribute, value) -> desired.merge(attribute, value * magnitude, Double::sum));
         }
         applier.apply(player, desired, registry.attributes());
     }

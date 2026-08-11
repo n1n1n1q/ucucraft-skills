@@ -50,6 +50,7 @@ public final class WarriorManager implements Listener {
     private final DuelService duels;
     private final WarriorCombat combat;
     private final WarCryService warcries;
+    private final StanceMenu menu;
     private final Set<UUID> tracked = new HashSet<>();
     private final Map<UUID, BossBar> bars = new HashMap<>();
     private BukkitTask task;
@@ -71,6 +72,7 @@ public final class WarriorManager implements Listener {
         this.combat = new WarriorCombat(config, lang, stances, fervor, stuns, effects, targets, duels);
         this.warcries = new WarCryService(plugin, config, lang, stances, fervor, stuns, effects,
                 targets, applier, combat, duels);
+        this.menu = new StanceMenu(plugin, lang, stances);
     }
 
     /** Loads the stances, registers every listener and exposes {@link StanceService} as a service. */
@@ -79,6 +81,7 @@ public final class WarriorManager implements Listener {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         plugin.getServer().getPluginManager().registerEvents(combat, plugin);
         plugin.getServer().getPluginManager().registerEvents(duels, plugin);
+        plugin.getServer().getPluginManager().registerEvents(menu, plugin);
         plugin.getServer().getServicesManager().register(StanceService.class, stances, plugin,
                 ServicePriority.Normal);
         startTask();
@@ -86,6 +89,15 @@ public final class WarriorManager implements Listener {
 
     public StanceService stances() {
         return stances;
+    }
+
+    /** Opens the stance-pool menu for a warrior; refuses non-warriors with a message. */
+    public void openStancePool(Player player) {
+        if (!stances.isWarrior(player)) {
+            lang.send(player, "warrior.pool-not-warrior");
+            return;
+        }
+        menu.open(player);
     }
 
     public StanceEffects effects() {
@@ -145,6 +157,7 @@ public final class WarriorManager implements Listener {
             tracked.add(player.getUniqueId());
             fervor.decay(player, interval / 20.0);
             stances.refresh(player);
+            warcries.passiveTick(player, interval);
             Stance active = stances.active(player);
             effects.aura(player, active, fervor.ratio(player), tick);
             hud(player, active);
@@ -173,7 +186,7 @@ public final class WarriorManager implements Listener {
             title = lang.component("warrior.hud-cooldown", Map.of(
                     "stance", stances.displayName(stances.selected(player)),
                     "seconds", String.valueOf(cooldown / 1000 + 1)));
-            progress = (float) cooldown / Math.max(1, warcries.cooldownTotalMs());
+            progress = (float) cooldown / Math.max(1, warcries.cooldownTotalMs(player));
             color = barColor("boss-bar-cooldown-color", BossBar.Color.BLUE);
         } else {
             Map<String, String> placeholders = Map.of(

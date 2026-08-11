@@ -2,7 +2,7 @@
 id: skirmish
 name: "<color:#3FA34D>Натиск</color>"
 icon: LEATHER_BOOTS
-applies-to: [SWORD, AXE]
+applies-to: [MELEE]
 min-level: 2
 
 attributes:
@@ -11,6 +11,12 @@ attributes:
 
 charged:
   movement_speed: 0.01
+
+# Works with any melee weapon; a sword is quickest on its feet.
+affinity:
+  weapon: SWORD
+  attributes:
+    movement_speed: 0.01
 
 combat:
   glance-chance: 0.05
@@ -29,14 +35,17 @@ particles:
   count: 5
   size: 0.9
 
-# Ривок: you and your allies get Speed and cannot be knocked back; your next hit stuns.
+# Ривок (level 2, ACTIVE): you and your allies get Speed and cannot be knocked back; your next hit
+# stuns. A cheap, short cry — the mid-tier answer, not a game-ender.
 warcry:
   id: dash
+  cooldown-seconds: 25
+  min-fervor: 20
   duration-seconds: 6
   self-effects:
     speed: 2
   ally-effects:
-    speed: 2
+    speed: 1
   buff-attributes:
     knockback_resistance: 1.0
   traits: [STUN_NEXT_HIT]

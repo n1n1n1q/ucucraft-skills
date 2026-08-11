@@ -14,6 +14,12 @@ attributes:
 charged:
   armor: 2.0
 
+# Works with any melee weapon; a sword (and its shield) hunkers down hardest.
+affinity:
+  weapon: SWORD
+  attributes:
+    armor: 1.0
+
 combat:
   parry-chance: 0.25
   stun-chance: 0.10
@@ -21,9 +27,6 @@ combat:
 effects:
   # The stun is a shield bash: it only lands while a shield is in hand.
   stun-requires-shield: true
-  # Стійте!: ally effect amplifiers scale off your armour, one step per this much armour.
-  cry-scale-with-armor: true
-  armor-per-amplifier: 8
 
 particles:
   particle: DUST
@@ -32,11 +35,14 @@ particles:
   count: 4
   size: 1.1
 
-# Стійте!: allies harden, hostiles turn on you.
+# Оплот — a PASSIVE cry (level 1): you and nearby allies harden as your Fervor rises. No shout, no
+# cost; Resistance ramps in only once you are charged (amplifier -1 + scale-with-fervor).
 warcry:
-  id: hold
-  duration-seconds: 8
+  id: bulwark
+  passive: true
+  radius: 5
+  scale-with-fervor: 1
+  self-effects:
+    resistance: -1
   ally-effects:
-    resistance: 0
-    absorption: 1
-  traits: [TAUNT]
+    resistance: -1

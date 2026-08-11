@@ -71,6 +71,9 @@ public final class StanceRegistry {
                     byId.put(id, stance);
                     touched.addAll(stance.attributes().keySet());
                     touched.addAll(stance.charged().keySet());
+                    if (stance.affinity() != null) {
+                        touched.addAll(stance.affinity().attributes().keySet());
+                    }
                     if (stance.hasCry()) {
                         touched.addAll(stance.cry().buff().keySet());
                     }
@@ -144,10 +147,32 @@ public final class StanceRegistry {
                 minLevel,
                 attributes,
                 charged,
+                affinity(id, yaml.getConfigurationSection("affinity")),
                 rolls(yaml.getConfigurationSection("combat")),
                 aura(id, yaml.getConfigurationSection("particles")),
-                cry(id, yaml.getConfigurationSection("warcry")),
+                cry(id, minLevel, yaml.getConfigurationSection("warcry")),
                 effects(yaml.getConfigurationSection("effects")));
+    }
+
+    /**
+     * The stance's affinity weapon and its bonus attributes. Returns null when the block is missing,
+     * names an unsupported/unknown weapon, or references an attribute this server lacks — an affinity
+     * is a pure bonus, so a bad one is dropped rather than failing the whole stance.
+     */
+    private Stance.Affinity affinity(String id, ConfigurationSection section) {
+        if (section == null) {
+            return null;
+        }
+        WeaponFamily weapon = WeaponFamily.fromId(section.getString("weapon", ""));
+        if (weapon == null || !weapon.supported()) {
+            plugin.getLogger().warning("Stance '" + id + "' has an unknown/unsupported affinity weapon.");
+            return null;
+        }
+        Map<Attribute, Double> attributes = attributes(id, section.getConfigurationSection("attributes"));
+        if (attributes == null || attributes.isEmpty()) {
+            return null;
+        }
+        return new Stance.Affinity(weapon, attributes);
     }
 
     /** Parses an attribute block, or null when it references an attribute this server lacks. */
@@ -198,7 +223,7 @@ public final class StanceRegistry {
                 section.getInt("count", 6), section.getDouble("size", 1.0));
     }
 
-    private Stance.Cry cry(String id, ConfigurationSection section) {
+    private Stance.Cry cry(String id, int stanceMinLevel, ConfigurationSection section) {
         if (section == null) {
             return null;
         }
@@ -219,6 +244,12 @@ public final class StanceRegistry {
         }
         Map<Attribute, Double> buff = attributes(id, section.getConfigurationSection("buff-attributes"));
         return new Stance.Cry(section.getString("id", id),
+                section.getInt("min-level", stanceMinLevel),
+                section.getBoolean("passive", false),
+                section.getDouble("cooldown-seconds", -1),
+                section.getDouble("min-fervor", -1),
+                section.getDouble("spend-down-to", -1),
+                section.getDouble("scale-with-fervor", 0),
                 (int) Math.round(section.getDouble("duration-seconds", 6) * 20),
                 section.getDouble("radius", 0),
                 effectMap(id, section.getConfigurationSection("self-effects")),
@@ -276,7 +307,7 @@ public final class StanceRegistry {
 
     private Stance fallbackNeutral() {
         return new Stance(NEUTRAL_ID, NEUTRAL_ID, Material.IRON_SWORD, EnumSet.of(WeaponFamily.ANY), 1,
-                Map.of(), Map.of(), new Stance.Rolls(0, 0, 0),
+                Map.of(), Map.of(), null, new Stance.Rolls(0, 0, 0),
                 new Stance.Aura(Particle.DUST, Color.WHITE, Stance.Shape.NONE, 0, 1.0), null, Map.of());
     }
 
