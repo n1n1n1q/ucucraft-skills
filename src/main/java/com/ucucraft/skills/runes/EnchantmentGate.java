@@ -1,84 +1,107 @@
 package com.ucucraft.skills.runes;
 
+import com.ucucraft.skills.classes.ClassManager;
+import com.ucucraft.skills.classes.impl.RunesmithClass;
 import com.ucucraft.skills.config.ConfigManager;
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.enchantments.EnchantmentOffer;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.enchantment.PrepareItemEnchantEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareGrindstoneEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.LootGenerateEvent;
+import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.GrindstoneInventory;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The single clamp behind the vanilla enchant cap, sealed on every path vanilla can grant or raise
- * an enchantment: table, anvil, villager trades, chest loot, fishing, grindstone. A rune's own
- * enchantment is exempt up to exactly the level carved into the item's PDC (see {@link RuneService})
- * — nothing else can push it higher, so an anvil (the one that leaks in practice) can never quietly
- * combine two capped books past the cap.
- * <p>
- * {@code enchanting.banned} ({@link #isBanned}) goes further: those enchantments get no rune
- * exemption at all (cap 0, unconditionally) and {@link RunesmithManager} refuses to carve or
- * transfer one, so they're unobtainable by any means rather than merely capped.
+ * Enforces the ordinary level-I ceiling for each enchantment. A carved rune or table trim
+ * can preserve its recorded level when its owner repairs or trades the item.
  */
 public final class EnchantmentGate implements Listener {
 
     private final ConfigManager config;
     private final RuneRegistry registry;
     private final RuneService runes;
+    private final ClassManager classes;
 
-    public EnchantmentGate(ConfigManager config, RuneRegistry registry, RuneService runes) {
+    public EnchantmentGate(ConfigManager config, RuneRegistry registry, RuneService runes, ClassManager classes) {
+        this.classes = classes;
         this.config = config;
         this.registry = registry;
         this.runes = runes;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPrepareEnchant(PrepareItemEnchantEvent event) {
-        if (!enabled() || bypassed(event.getEnchanter())) {
-            return;
-        }
-        for (EnchantmentOffer offer : event.getOffers()) {
-            if (offer == null) {
-                continue;
-            }
+        if (!enabled()) return;
+        EnchantmentOffer[] offers = event.getOffers();
+        for (int i = 0; i < offers.length; i++) {
+            EnchantmentOffer offer = offers[i];
+            if (offer == null) continue;
             int max = cap(offer.getEnchantment());
-            if (max > 0 && offer.getEnchantmentLevel() > max) {
+            if (max == 0) {
+                offers[i] = null;
+            } else if (offer.getEnchantmentLevel() > max) {
                 offer.setEnchantmentLevel(max);
             }
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEnchantItem(EnchantItemEvent event) {
-        if (!enabled() || bypassed(event.getEnchanter())) {
-            return;
-        }
+        if (!enabled()) return;
         Map<Enchantment, Integer> toAdd = event.getEnchantsToAdd();
-        toAdd.entrySet().removeIf(e -> cap(e.getKey()) <= 0);
-        for (Map.Entry<Enchantment, Integer> e : toAdd.entrySet()) {
-            int max = cap(e.getKey());
-            if (e.getValue() > max) {
-                e.setValue(max);
-            }
-        }
+        toAdd.entrySet().removeIf(entry -> cap(entry.getKey()) == 0);
+        toAdd.replaceAll((enchant, level) -> Math.min(level, cap(enchant)));
+        if (toAdd.isEmpty()) event.setCancelled(true);
     }
 
-    @EventHandler
+    boolean enchanter(Player player) {
+        return RunesmithClass.ID.equalsIgnoreCase(classes.profile(player).classId());
+    }
+
+    private boolean restrictedAnvil(Inventory top, Player player) {
+        if (!(top instanceof AnvilInventory)) return false;
+        ItemStack right = top.getItem(1);
+        return right != null && !right.isEmpty() && !enchanter(player);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void takeAnvilResult(InventoryClickEvent event) {
+        if (event.getRawSlot() == 2 && event.getWhoClicked() instanceof Player player
+                && restrictedAnvil(event.getView().getTopInventory(), player)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPrepareAnvil(PrepareAnvilEvent event) {
+        if (event.getView().getPlayer() instanceof Player player && restrictedAnvil(event.getInventory(), player)) {
+            event.setResult(null);
+            return;
+        }
         if (!enabled()) {
             return;
         }
@@ -86,16 +109,19 @@ public final class EnchantmentGate implements Listener {
         if (result == null || !result.hasItemMeta()) {
             return;
         }
-        for (var viewer : event.getInventory().getViewers()) {
-            if (viewer instanceof Player player && bypassed(player)) {
-                return;
-            }
-        }
         ItemMeta meta = result.getItemMeta();
         boolean changed = false;
         for (Map.Entry<Enchantment, Integer> e : new LinkedHashMap<>(meta.getEnchants()).entrySet()) {
             Integer runeLevel = runeGrantedLevel(result, e.getKey());
             int allowed = runeLevel != null ? runeLevel : cap(e.getKey());
+            int tableLevel = Math.max(earned(event.getInventory().getItem(0), e.getKey()),
+                    earned(event.getInventory().getItem(1), e.getKey()));
+            if (tableLevel > 0) {
+                allowed = Math.max(allowed, tableLevel);
+                meta.getPersistentDataContainer().set(trimKey(e.getKey()), PersistentDataType.INTEGER,
+                        Math.min(tableLevel, e.getValue()));
+                changed = true;
+            }
             if (allowed <= 0) {
                 meta.removeEnchant(e.getKey());
                 changed = true;
@@ -129,9 +155,57 @@ public final class EnchantmentGate implements Listener {
             return;
         }
         MerchantRecipe recipe = event.getRecipe();
-        if (clampFresh(recipe.getResult())) {
-            event.setRecipe(recipe);
+        MerchantRecipe replacement = cappedTrade(recipe);
+        if (replacement != null) event.setRecipe(replacement);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMerchantOpen(InventoryOpenEvent event) {
+        if (!enabled() || !(event.getInventory() instanceof MerchantInventory inventory)) return;
+        var merchant = inventory.getMerchant();
+        for (int i = 0; i < merchant.getRecipeCount(); i++) {
+            MerchantRecipe replacement = cappedTrade(merchant.getRecipe(i));
+            if (replacement != null) merchant.setRecipe(i, replacement);
         }
+    }
+
+    private MerchantRecipe cappedTrade(MerchantRecipe recipe) {
+        ItemStack result = recipe.getResult();
+        if (!clampStack(result)) return null;
+        MerchantRecipe replacement = new MerchantRecipe(result, recipe.getUses(), recipe.getMaxUses(),
+                recipe.hasExperienceReward(), recipe.getVillagerExperience(), recipe.getPriceMultiplier(),
+                recipe.getDemand(), recipe.getSpecialPrice(), recipe.shouldIgnoreDiscounts());
+        replacement.setIngredients(recipe.getIngredients());
+        return replacement;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMobDrops(EntityDeathEvent event) {
+        if (!enabled() || event.getEntity() instanceof Player) return;
+        event.getDrops().forEach(this::clampStack);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        if (!enabled()) return;
+        PlayerInventory inventory = event.getPlayer().getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) normalizeSlot(inventory, slot);
+    }
+
+    @EventHandler
+    public void onSlotChange(PlayerInventorySlotChangeEvent event) {
+        if (!enabled()) return;
+        Player player = event.getPlayer();
+        int raw = event.getRawSlot();
+        if (raw >= 0 && raw < player.getOpenInventory().countSlots()
+                && player.getOpenInventory().getInventory(raw) instanceof PlayerInventory inventory) {
+            normalizeSlot(inventory, event.getSlot());
+        }
+    }
+
+    private void normalizeSlot(PlayerInventory inventory, int slot) {
+        ItemStack item = inventory.getItem(slot);
+        if (clampStack(item)) inventory.setItem(slot, item);
     }
 
     @EventHandler
@@ -140,18 +214,18 @@ public final class EnchantmentGate implements Listener {
             return;
         }
         for (ItemStack stack : event.getLoot()) {
-            clampFresh(stack);
+            clampStack(stack);
         }
     }
 
     @EventHandler
     public void onPlayerFish(PlayerFishEvent event) {
         if (!enabled() || event.getState() != PlayerFishEvent.State.CAUGHT_FISH
-                || bypassed(event.getPlayer()) || !(event.getCaught() instanceof Item item)) {
+                || !(event.getCaught() instanceof Item item)) {
             return;
         }
         ItemStack stack = item.getItemStack();
-        if (clampFresh(stack)) {
+        if (clampStack(stack)) {
             item.setItemStack(stack);
         }
     }
@@ -168,32 +242,45 @@ public final class EnchantmentGate implements Listener {
             return;
         }
         ItemStack result = event.getResult();
-        if (result != null && clampFresh(result)) {
+        if (result != null && clampStack(result)) {
             event.setResult(result);
         }
     }
 
     // --- Helpers --------------------------------------------------------------------------------
 
+    int trimCap(Enchantment enchant) {
+        String key = "enchanting.overrides." + enchant.getKey().getKey();
+        int configured = config.raw().getInt(key, config.raw().getInt("enchanting.trim-max-level", 3));
+        return isBanned(enchant) ? 0 : Math.min(configured, enchant.getMaxLevel());
+    }
+
+    private NamespacedKey trimKey(Enchantment enchant) {
+        return new NamespacedKey("ucucraftskills", "table_trim/" + enchant.getKey().getNamespace()
+                + "/" + enchant.getKey().getKey());
+    }
+
+    void recordTrim(ItemStack item, Enchantment enchant, int level) {
+        item.editMeta(meta -> meta.getPersistentDataContainer().set(trimKey(enchant),
+                PersistentDataType.INTEGER, level));
+    }
+
+    private int earned(ItemStack input, Enchantment enchant) {
+        if (input == null) return 0;
+        int stamp = input.getPersistentDataContainer().getOrDefault(trimKey(enchant),
+                PersistentDataType.INTEGER, 0);
+        return Math.min(trimCap(enchant), Math.min(stamp, input.getEnchantmentLevel(enchant)));
+    }
+
     private boolean enabled() {
         return config.raw().getBoolean("enchanting.enabled", true);
     }
 
-    private boolean bypassed(Player player) {
-        String permission = config.raw().getString("enchanting.bypass-permission", "skills.enchanting.bypass");
-        return player != null && player.hasPermission(permission);
-    }
-
-    /** The enchant id -> hard cap, from {@code enchanting.overrides} else {@code default-max-level}. */
     private int cap(Enchantment enchantment) {
-        if (isBanned(enchantment)) {
-            return 0;
-        }
-        String key = enchantment.getKey().getKey();
-        if (config.raw().isSet("enchanting.overrides." + key)) {
-            return config.raw().getInt("enchanting.overrides." + key);
-        }
-        return config.raw().getInt("enchanting.default-max-level", 2);
+        if (isBanned(enchantment)) return 0;
+        int fallback = config.raw().getInt("enchanting.default-max-level", 1);
+        int configured = config.raw().getInt("enchanting.overrides." + enchantment.getKey().getKey(), fallback);
+        return Math.clamp(configured, 0, 1);
     }
 
     /**
@@ -223,8 +310,8 @@ public final class EnchantmentGate implements Listener {
         return runes.level(item);
     }
 
-    /** Clamps every enchant on a freshly-generated stack (villager/loot/fishing) to its cap. */
-    private boolean clampFresh(ItemStack stack) {
+    /** Keeps specialist levels recorded on the item when it passes between players or inventories. */
+    private boolean clampStack(ItemStack stack) {
         if (stack == null || !stack.hasItemMeta()) {
             return false;
         }
@@ -232,6 +319,10 @@ public final class EnchantmentGate implements Listener {
         boolean changed = false;
         for (Map.Entry<Enchantment, Integer> e : new LinkedHashMap<>(meta.getEnchants()).entrySet()) {
             int max = cap(e.getKey());
+            if (e.getValue() > max) {
+                Integer runeLevel = runeGrantedLevel(stack, e.getKey());
+                max = Math.max(max, Math.max(runeLevel == null ? 0 : runeLevel, earned(stack, e.getKey())));
+            }
             if (max <= 0) {
                 meta.removeEnchant(e.getKey());
                 changed = true;

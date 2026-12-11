@@ -82,7 +82,7 @@ public final class HunterCombat implements Listener {
             arrow.getPersistentDataContainer().set(dmgKey, PersistentDataType.DOUBLE, bonus);
         }
         if (level >= config.raw().getInt("hunter.arrow-slow.min-level", 2)
-                && ThreadLocalRandom.current().nextDouble() < config.raw().getDouble("hunter.arrow-slow.chance", 0.2)) {
+                && ThreadLocalRandom.current().nextDouble() < config.raw().getDouble("hunter.arrow-slow.chance", 0.1)) {
             arrow.getPersistentDataContainer().set(slowKey, PersistentDataType.BYTE, (byte) 1);
             playSound(player.getLocation(), config.raw().getString("hunter.arrow-slow.sound", ""));
             startTrail(arrow);
@@ -104,11 +104,11 @@ public final class HunterCombat implements Listener {
         }
         boolean slow = arrow.getPersistentDataContainer().has(slowKey, PersistentDataType.BYTE);
         if (slow) {
-            damage *= config.raw().getDouble("hunter.arrow-slow.damage-multiplier", 1.5);
+            damage *= config.raw().getDouble("hunter.arrow-slow.damage-multiplier", 1.05);
             if (event.getEntity() instanceof LivingEntity victim) {
                 victim.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,
-                        config.raw().getInt("hunter.arrow-slow.slowness-seconds", 4) * 20,
-                        config.raw().getInt("hunter.arrow-slow.slowness-amplifier", 1)));
+                        config.raw().getInt("hunter.arrow-slow.slowness-seconds", 1) * 20,
+                        config.raw().getInt("hunter.arrow-slow.slowness-amplifier", 0)));
             }
         }
         if (hunterLevel(player) >= config.raw().getInt("hunter.stacking.min-level", 4)) {
@@ -132,10 +132,10 @@ public final class HunterCombat implements Listener {
         glow.clearMark(victim);
         killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,
                 config.raw().getInt("hunter.marked-kill.speed-seconds", 5) * 20,
-                config.raw().getInt("hunter.marked-kill.speed-amplifier", 1)));
+                config.raw().getInt("hunter.marked-kill.speed-amplifier", 0)));
         killer.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION,
                 config.raw().getInt("hunter.marked-kill.regen-seconds", 5) * 20,
-                config.raw().getInt("hunter.marked-kill.regen-amplifier", 1)));
+                config.raw().getInt("hunter.marked-kill.regen-amplifier", 0)));
         spawnParticle(killer.getLocation().add(0, 1, 0), config.raw().getString("hunter.marked-kill.particle", ""));
         playSound(killer.getLocation(), config.raw().getString("hunter.marked-kill.sound", ""));
     }
@@ -154,8 +154,8 @@ public final class HunterCombat implements Listener {
         state[1] = nowTick;
         stacks.put(player.getUniqueId(), state);
 
-        double perStack = config.raw().getDouble("hunter.stacking.damage-per-stack", 1.0);
-        double max = config.raw().getDouble("hunter.stacking.max-bonus", 6.0);
+        double perStack = config.raw().getDouble("hunter.stacking.damage-per-stack", 0.25);
+        double max = config.raw().getDouble("hunter.stacking.max-bonus", 1.0);
         return Math.min(max, (state[0] - 1) * perStack);
     }
 

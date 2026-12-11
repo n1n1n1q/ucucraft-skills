@@ -1,50 +1,7 @@
-# Blacksmith (РЕМІСНИК)
+# Blacksmith
 
-The first crafting class. Its power is not an attribute buff but control over **crafting**: which
-metal tiers a player may forge, and a Terraria-style **modifier** rolled on every piece they make.
-Grant it like any class: `/skills set blacksmith [player]` or a `blacksmith` scroll.
+A level-one blacksmith can craft a reusable hammer with five iron ingots and two sticks. The top row is three ingots, the middle row is ingot–stick–ingot, and the bottom row has one stick in the center.
 
-Code: [`classes/impl/BlacksmithClass.java`](../src/main/java/com/ucucraft/skills/classes/impl/BlacksmithClass.java)
-(the class) and the [`smithing`](../src/main/java/com/ucucraft/skills/smithing/) package (the system).
-All numbers live under `smithing:` and `crafting:` in `config.yml`; all strings under `smithing:`
-in `lang/*.yml`.
+Hold a melee weapon, tool or piece of armor in the main hand and the hammer in the offhand. Sneak and right-click an anvil to apply a positive modifier immediately. Forge rolls use `smithing.levels` and fall back to tier one. Each item allows five rolls by default, including its first. A strike on an old debuffed item removes the debuff. Anyone can equip the finished gear. Bows and crossbows use the Hunter's fletching table.
 
-## Who can craft what
-
-| Tier | Regular player | Blacksmith |
-|---|---|---|
-| Leather / Copper | vanilla | vanilla |
-| Iron, Chainmail | craftable, but **random debuff**; armor forced onto the harder (block) recipe | forge minigame → positive modifier |
-| Gold, Diamond, Rose Gold | **blocked** | needs level `smithing.master-tiers.min-level` (3) |
-| Netherite | vanilla (left alone) | vanilla |
-
-Rose gold is detected through the **ucucraft-items** soft dependency
-([`RoseGold`](../src/main/java/com/ucucraft/skills/smithing/RoseGold.java)) — no hard dependency; if
-that plugin is absent nothing rose-gold ever matches.
-
-## The forge (any craft)
-
-There is no bench block: whenever a blacksmith crafts iron+ gear, a **rhythm minigame** runs (the
-existing [`RhythmMinigame`](../src/main/java/com/ucucraft/skills/minigame/games/RhythmMinigame.java)
-via a result callback). The number of timing-bar hits, plus the blacksmith's level, decides the
-modifier — see [`ModifierRoller`](../src/main/java/com/ucucraft/skills/smithing/ModifierRoller.java)
-and `smithing.levels.<1..4>` in config. Level 1 usually yields a clean item (no modifier, no debuff);
-higher levels unlock higher tiers and better odds. The rhythm minigame is fully visual (a marker on a
-bar, pressed with space), so it needs no accessibility compensation.
-
-Shift-click crafting of gated gear is blocked ("forge one at a time") so each piece gets its own roll.
-
-## Reroll & fix (shift-right-click held gear)
-
-- **Reroll** (needs level `smithing.reroll.min-level`, default 2): shift-right-click a modifier-free
-  or positively-modified piece to re-run the minigame and reforge it, up to
-  `smithing.reroll.max-rerolls` (5) times per item (tracked in the item's PDC).
-- **Fix** (needs `smithing.fix.min-level`, default 1): shift-right-click a **debuffed** piece to
-  hammer the debuff out.
-
-## Harder recipes
-
-Regular players can't produce clean iron armor: the vanilla recipe result is cleared for them and
-they must use the block-based recipe under `crafting.harder-recipes` (one ingot becomes a block).
-Blacksmiths keep the vanilla recipes. Only the pieces listed in config are gated — see
-[`HarderRecipes`](../src/main/java/com/ucucraft/skills/smithing/HarderRecipes.java).
+[UcucraftItems](../../ucucraft-items/src/main/resources/config.yml) supplies the hammer and checks the live BlacksmithAccess service for crafting. The vanilla crafter cannot automate the recipe. [SmithingManager](../src/main/java/com/ucucraft/skills/smithing/SmithingManager.java) supplies eligibility and performs the forge operation. Ordinary gear crafting never starts a minigame.

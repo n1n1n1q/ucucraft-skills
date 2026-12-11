@@ -82,7 +82,7 @@ public final class GlowService implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long cooldownMs = config.raw().getLong("hunter.highlight.cooldown-seconds", 8) * 1000L;
+        long cooldownMs = config.raw().getLong("hunter.highlight.cooldown-seconds", 24) * 1000L;
         Long last = cooldowns.get(player.getUniqueId());
         if (last != null && now - last < cooldownMs) {
             return;

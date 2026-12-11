@@ -15,10 +15,8 @@ Bow modifiers are ordinary modifier files with `categories: [bow]`
 (seed set: `rapid`, `hawkeye`, `frayed`). A modifier's `attack_damage` is read by the hunter as
 **bonus arrow damage**; other attributes (e.g. `movement_speed`) apply while the bow is held.
 
-- **Hunter crafts a bow/crossbow** → a positive modifier is rolled directly, **no minigame** (unlike
-  the blacksmith); odds scale with level (`hunter.levels.<1..4>`, same shape as `smithing.levels`).
-- **Regular player crafts a bow/crossbow** → rolls a debuff (`hunter.regular.debuff-chance`).
-- Shift-click crafting is blocked so each bow gets its own roll.
+- **Hunter crafts a bow/crossbow** → a positive modifier is rolled directly. Odds scale with level (`hunter.levels.<1..4>`, same shape as `smithing.levels`).
+- Other players craft normal bows. Shift-clicking skips the bonus roll for everyone.
 
 The level-2 slow arrow plays a **sound** cue, so `classes.hunter.visual-cue-level` should stay > 0 so
 a non-hearing hunter can compensate (accessibility rule, see [CLAUDE.md](../CLAUDE.md)).

@@ -43,7 +43,7 @@ public final class HunterCrossbow implements Listener {
         if (hunterLevel(player) < crossbowMinLevel()) {
             return;
         }
-        if (ThreadLocalRandom.current().nextDouble() >= config.raw().getDouble("hunter.crossbow.keep-loaded-chance", 0.25)) {
+        if (ThreadLocalRandom.current().nextDouble() >= config.raw().getDouble("hunter.crossbow.keep-loaded-chance", 0.05)) {
             return;
         }
         var hand = event.getHand();

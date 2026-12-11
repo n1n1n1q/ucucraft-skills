@@ -69,7 +69,8 @@ public final class ThiefPickpocket implements Listener {
             return;
         }
         Player thief = event.getPlayer();
-        if (!thief.isSneaking() || thiefLevel(thief) < config.raw().getInt("thief.pickpocket.min-level", 3)) {
+        if (!config.raw().getBoolean("thief.pickpocket.enabled", false)
+                || !thief.isSneaking() || thiefLevel(thief) < config.raw().getInt("thief.pickpocket.min-level", 3)) {
             return;
         }
         event.setCancelled(true);

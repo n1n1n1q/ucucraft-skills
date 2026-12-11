@@ -53,7 +53,7 @@ public final class ThiefManager implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
-        if (!enabled() || event.getHand() != EquipmentSlot.HAND
+        if (!enabled() || !config.raw().getBoolean("thief.lockpick.enabled", false) || event.getHand() != EquipmentSlot.HAND
                 || event.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }

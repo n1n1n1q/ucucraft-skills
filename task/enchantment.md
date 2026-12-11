@@ -4,10 +4,7 @@ Paste this into Claude Code with the `ucucraft-skills` repo open.
 
 ## Goal
 
-Vanilla enchanting stays available to everyone but is **capped low** (default: level 2). Everything
-above the cap, and everything on the blocked list, exists only as a **rune**: an armour trim carved
-onto an item by the **runesmith** class, which raises one chosen enchantment past the cap or grants
-one that is otherwise unobtainable.
+Ordinary enchanting is available to every profession and gives at most level I per enchantment. A Runesmith can improve compatible gear at the trim table or carve a rune. The current player rules and specialist ceilings are in the [Runesmith guide](../docs/runesmith.md).
 
 Two subsystems, independently switchable:
 
@@ -68,16 +65,15 @@ Every key below must be read at runtime and re-read on `/skills reload`. Default
 ```yaml
 enchanting:
   enabled: true
-  default-max-level: 2          # applies to every enchantment without an override
+  default-max-level: 1          # ordinary ceiling applies even to older, higher settings
   on-exceeded: downgrade        # downgrade | remove
-  bypass-permission: skills.enchanting.bypass
   overrides:                    # per-enchantment cap; 0 = unobtainable without a rune
     MENDING: 0
     SILK_TOUCH: 0
     INFINITY: 0
     FORTUNE: 1
-    PROTECTION: 2
-    SHARPNESS: 2
+    PROTECTION: 1
+    SHARPNESS: 1
   sources:                      # every path an enchantment can enter through
     enchanting-table:
       clamp: true
@@ -188,7 +184,7 @@ Ship the 18 vanilla patterns as files; a pattern with no file is simply not a ru
 6. `PrepareGrindstoneEvent` + `GrindstoneEvent`
 
 Clamp order inside the gate: read PDC rune → if present, that one enchantment is exempt up to its
-rune level → clamp everything else to `overrides[e] ?: default-max-level` → apply `on-exceeded`.
+rune level → clamp ordinary grants to at most I → apply `on-exceeded`.
 
 ## Edge cases that must be handled
 
@@ -201,7 +197,7 @@ rune level → clamp everything else to `overrides[e] ?: default-max-level` → 
   keep its PDC.
 - `one-per-item: true` must be enforced on **transfer** as well as apply.
 - Shift-click carving is blocked, matching the blacksmith.
-- `bypass-permission` is checked in all six listeners, not just the table.
+- Regular table rolls apply the same ordinary cap to every profession and to operators.
 - Config that is invalid (unknown enchantment, unknown material, tier with no level) logs a clear
   warning naming the key path and falls back to the default; it never prevents plugin load.
 
@@ -209,7 +205,7 @@ rune level → clamp everything else to `overrides[e] ?: default-max-level` → 
 
 - [ ] `enchanting.enabled: false` leaves vanilla enchanting completely untouched.
 - [ ] `runes.enabled: false` leaves the gate working and the runesmith class with no carve ability.
-- [ ] Changing `default-max-level` to 5 and reloading makes the server behave like vanilla.
+- [ ] Loading an old config with `default-max-level: 5` still caps ordinary rolls at I.
 - [ ] Remapping `sentry` to a different enchantment in `runes/sentry.yml` takes effect on reload,
       and already-carved items re-render to the new enchantment.
 - [ ] Two capped enchanted books cannot be combined past the cap in an anvil.

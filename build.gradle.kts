@@ -3,11 +3,11 @@ plugins {
 }
 
 // Adjust `paperApiVersion` to the exact published Paper API build for your server.
-val paperApiVersion = "26.2.build.92-stable"
+val paperApiVersion = "26.4.build.61-alpha"
 val javaVersion = 25
 
 group = "com.ucucraft"
-version = "0.1.0"
+version = "0.5.0"
 
 repositories {
     mavenCentral()
@@ -16,9 +16,13 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
-    // Soft dependency: the Countries API (thief lockpicking). Provided at runtime by the Countries
-    // plugin; compiled against the bundled api jar only. ucucraft-items is a pure PDC soft-dep.
-    compileOnly(files("libs/countries-1.0.0.jar"))
+    // Optional at runtime. Items supplies the hammer access contract, Countries supplies claims.
+    compileOnly("net.ucucraft:UcucraftItems:1.3.0")
+    if (file("../ucucraft-countries").isDirectory) {
+        compileOnly("com.ucucraft:countries:1.3.0")
+    } else {
+        compileOnly(files("libs/countries-1.3.0.jar"))
+    }
 }
 
 java {

@@ -9,6 +9,8 @@ public final class PlayerProfile {
     private String classId;
     private int level = 1;
     private double xp;
+    private boolean guardStance;
+    private long nextStanceSwitch;
 
     public PlayerProfile(UUID uuid) {
         this.uuid = uuid;
@@ -24,6 +26,25 @@ public final class PlayerProfile {
 
     public void classId(String classId) {
         this.classId = classId;
+        setGuardStance(false, 0);
+    }
+
+    /** Profiles created before stances default to Assault. */
+    public boolean inGuardStance() {
+        return guardStance && hasWarriorStances();
+    }
+
+    public boolean hasWarriorStances() {
+        return level >= 3 && "warrior".equals(classId);
+    }
+
+    public long nextStanceSwitch() {
+        return nextStanceSwitch;
+    }
+
+    public void setGuardStance(boolean enabled, long nextSwitch) {
+        guardStance = enabled;
+        nextStanceSwitch = nextSwitch;
     }
 
     public boolean hasClass() {

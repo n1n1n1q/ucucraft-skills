@@ -4,18 +4,18 @@ tiers:
   1:
     name: "<gray>Guarded</gray>"
     attributes:
-      max_health: 2.0
+      max_health: 0.4
   2:
     name: "<white>Warding</white>"
     attributes:
-      max_health: 4.0
+      max_health: 0.8
   3:
     name: "<aqua>Shielding</aqua>"
     attributes:
-      max_health: 6.0
-      knockback_resistance: 0.1
+      max_health: 1.2
+      knockback_resistance: 0.02
   4:
     name: "<gold>Aegis</gold>"
     attributes:
-      max_health: 8.0
-      knockback_resistance: 0.2
+      max_health: 1.6
+      knockback_resistance: 0.04

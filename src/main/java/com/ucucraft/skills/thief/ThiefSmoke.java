@@ -43,12 +43,12 @@ public final class ThiefSmoke implements Listener {
     @EventHandler
     public void onSwap(PlayerSwapHandItemsEvent event) {
         Player thief = event.getPlayer();
-        if (!thief.isSneaking() || thiefLevel(thief) < config.raw().getInt("thief.smoke.min-level", 4)) {
+        if (!thief.isSneaking() || thiefLevel(thief) < config.raw().getInt("thief.smoke.min-level", 3)) {
             return;
         }
         event.setCancelled(true);
 
-        long cooldownMs = config.raw().getLong("thief.smoke.cooldown-seconds", 30) * 1000L;
+        long cooldownMs = config.raw().getLong("thief.smoke.cooldown-seconds", 60) * 1000L;
         long now = System.currentTimeMillis();
         Long until = cooldowns.get(thief.getUniqueId());
         if (until != null && now < until) {
@@ -74,8 +74,8 @@ public final class ThiefSmoke implements Listener {
             loc.getWorld().playSound(Sound.sound(Key.key(soundKey), Sound.Source.PLAYER, 1f, 1.4f), loc);
         }
 
-        double radius = config.raw().getInt("thief.smoke.radius", 6);
-        int blindTicks = config.raw().getInt("thief.smoke.blindness-seconds", 4) * 20;
+        double radius = config.raw().getInt("thief.smoke.radius", 3);
+        int blindTicks = config.raw().getInt("thief.smoke.blindness-seconds", 1) * 20;
         for (org.bukkit.entity.Entity nearby : thief.getNearbyEntities(radius, radius, radius)) {
             if (nearby instanceof LivingEntity enemy && !enemy.getUniqueId().equals(thief.getUniqueId())) {
                 enemy.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, blindTicks, 0));
@@ -84,9 +84,9 @@ public final class ThiefSmoke implements Listener {
 
         thief.addPotionEffect(new PotionEffect(PotionEffectType.SPEED,
                 config.raw().getInt("thief.smoke.self-speed-seconds", 5) * 20,
-                config.raw().getInt("thief.smoke.self-speed-amplifier", 1)));
+                config.raw().getInt("thief.smoke.self-speed-amplifier", 0)));
         thief.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY,
-                config.raw().getInt("thief.smoke.invisibility-seconds", 5) * 20, 0));
+                config.raw().getInt("thief.smoke.invisibility-seconds", 2) * 20, 0));
     }
 
     private Particle parseParticle(String name) {

@@ -4,6 +4,7 @@ import com.ucucraft.skills.lang.LangManager;
 import com.google.common.collect.Multimap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -44,6 +45,9 @@ public final class ModifierService {
             return;
         }
         ItemMeta meta = item.getItemMeta();
+        if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
+            meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
+        }
         removeOurAttributes(meta);
 
         PersistentDataContainer pdc = meta.getPersistentDataContainer();

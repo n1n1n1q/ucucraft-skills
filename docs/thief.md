@@ -14,7 +14,7 @@ Both are optional; the plugin runs without them (declared as `softdepend` in `pl
 - **ucucraft-items** — provides the lockpick. Detected by its item-id PDC
   ([`Lockpick`](../src/main/java/com/ucucraft/skills/thief/Lockpick.java)), no compile-time link.
 - **Countries** — its [public API](../../ucucraft-countries/src/main/java/com/ucucraft/countries/api)
-  is compiled against (`libs/countries-1.0.0.jar`, `compileOnly`) and resolved at runtime through
+  is compiled against (the sibling Countries build, `compileOnly`) and resolved at runtime through
   [`CountriesHook`](../src/main/java/com/ucucraft/skills/thief/CountriesHook.java). When absent, the
   members-in-chunk rule is simply skipped.
 
@@ -22,10 +22,11 @@ Both are optional; the plugin runs without them (declared as `softdepend` in `pl
 
 | Level | Ability |
 |---|---|
-| 1 | **Lockpicking.** Right-click a container holding a lockpick. If the chunk holds members of the owning country (`thief.lockpick.require-country-members`), a minigame runs; a **loud** sound plays during and at the end (the theft is meant to be risky). On success the container opens. |
-| 2 | **Fall control** — sneaking while falling negates fall damage for falls up to `thief.fall.max-blocks` (15). **Backstab** — a sneaking hit from behind deals `thief.backstab.multiplier`× damage. |
-| 3 | **Pickpocket** — sneak + right-click a player to start a minigame (`thief.pickpocket.minigame`, default `typing`); win it to open a menu of `thief.pickpocket.choices` (5) random items from the victim — the one you click is dropped to you and the victim is notified. The victim must still be within `thief.pickpocket.max-distance` (4) blocks when the minigame ends, or it fails (they slipped away). On a cooldown. |
-| 4 | **Smoke Screen** — sneak + swap-hand (F) drops a smoke bomb (`thief.smoke.cooldown-seconds`, default 30s): a `CAMPFIRE_SIGNAL_SMOKE` cloud, Blindness to nearby entities, and Speed II + Invisibility for the thief. |
+| 1 | Sneak to land safely from up to six blocks. |
+| 2 | A sneaking attack from behind deals 10% extra damage. |
+| 3 | Sneak and swap hands for a smoke screen with a 60-second cooldown. It provides two seconds of invisibility and a short burst of Speed I. |
+
+Lockpicking and pickpocketing each have an opt-in `enabled` switch under `thief.lockpick` and `thief.pickpocket`. Enabling them adds container entry at level 1 and player inventory theft at level 3.
 
 ## Notes
 

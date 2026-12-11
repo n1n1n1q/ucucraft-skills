@@ -7,7 +7,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 
 /**
- * The blacksmith (РЕМІСНИК). Its real power is the crafting gates and forge modifier rolls handled
+ * The blacksmith (РЕМІСНИК). Its real power is hammer forging and modifier rolls handled
  * by {@code SmithingManager}; the passive here is a small, config-tuned knockback resistance.
  * Tunables live under {@code classes.blacksmith}.
  */

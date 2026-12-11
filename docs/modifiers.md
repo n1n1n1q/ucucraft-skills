@@ -5,7 +5,7 @@ two directories in the plugin data folder:
 
 ```
 plugins/UcucraftSkills/modifiers/positive/   # blacksmith rewards
-plugins/UcucraftSkills/modifiers/negative/   # debuffs on regular crafters (a smith can fix)
+plugins/UcucraftSkills/modifiers/negative/   # legacy debuffs a smith can fix
 ```
 
 A seed set is copied there on first run
@@ -42,6 +42,5 @@ modifiers under the `ucucraftskills` namespace, so re-rolling or fixing never st
 ## How a tier gets chosen
 
 [`ModifierRoller`](../src/main/java/com/ucucraft/skills/smithing/ModifierRoller.java) reads
-`smithing.levels.<1..4>` (blacksmith) or `smithing.regular` (debuffs) from `config.yml`. Minigame
-hits raise both the chance of getting *any* modifier and the odds of a higher tier. See
+`smithing.levels.<1..4>` (blacksmith) or `hunter.levels.<1..4>` (hunter) from `config.yml`. The class level selects the roll chance and tier weights. See
 [blacksmith.md](blacksmith.md).

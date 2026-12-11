@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 /**
  * The hunter's crafting arm — the bow/crossbow analogue of {@code SmithingManager}, but with no
  * minigame: a hunter's bow/crossbow crafts roll a positive modifier directly (odds scale with level),
- * and regular players roll a debuff. From level {@code hunter.reroll.min-level} the hunter can reforge
+ * and other crafters use ordinary recipes. From level {@code hunter.reroll.min-level} the hunter can reforge
  * a bow at an archer table (right-click) for a material cost, up to {@code hunter.reroll.max-rerolls}
  * times per item.
  */
@@ -64,7 +64,7 @@ public final class HunterManager implements Listener {
 
     // --- Craft outcome ------------------------------------------------------------------------
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onCraft(CraftItemEvent event) {
         if (!enabled() || !(event.getWhoClicked() instanceof Player player)) {
             return;
@@ -73,30 +73,21 @@ public final class HunterManager implements Listener {
         if (result == null || GearType.of(result.getType()) != GearType.BOW) {
             return;
         }
-        if (event.isShiftClick()) {
-            event.setCancelled(true);
-            lang.send(player, "hunter.craft-one-at-a-time");
+        int level = hunterLevel(player);
+        if (level < 1 || event.isShiftClick()) {
             return;
         }
-        int level = hunterLevel(player);
         String nonce = stampNonce(result);
         event.setCurrentItem(result);
         // Roll next tick, once the crafted item has settled into the player's inventory.
         plugin.getServer().getScheduler().runTask(plugin, () -> updateNonceItem(player, nonce, item -> {
             clearNonce(item);
-            if (level >= 1) {
-                Optional<ModifierRoller.Roll> roll = roller.rollPositive("hunter", level, GearType.BOW);
-                if (roll.isPresent()) {
-                    modifiers.apply(item, roll.get().modifier(), roll.get().tier());
-                    lang.send(player, "hunter.modifier-applied", Map.of("name", modName(roll.get())));
-                } else {
-                    lang.send(player, "hunter.no-modifier");
-                }
+            Optional<ModifierRoller.Roll> roll = roller.rollPositive("hunter", level, GearType.BOW);
+            if (roll.isPresent()) {
+                modifiers.apply(item, roll.get().modifier(), roll.get().tier());
+                lang.send(player, "hunter.modifier-applied", Map.of("name", modName(roll.get())));
             } else {
-                roller.rollDebuff("hunter", GearType.BOW).ifPresent(roll -> {
-                    modifiers.apply(item, roll.modifier(), roll.tier());
-                    lang.send(player, "hunter.debuff-applied", Map.of("name", modName(roll)));
-                });
+                lang.send(player, "hunter.no-modifier");
             }
         }));
     }
@@ -118,9 +109,11 @@ public final class HunterManager implements Listener {
         if (GearType.of(item.getType()) != GearType.BOW) {
             return;
         }
-        event.setCancelled(true); // never open the vanilla fletching UI here
-
         int level = hunterLevel(player);
+        if (level < 1) {
+            return;
+        }
+        event.setCancelled(true);
         int min = config.raw().getInt("hunter.reroll.min-level", 1);
         if (level < min) {
             lang.send(player, "hunter.reroll-need-level", Map.of("level", String.valueOf(min)));

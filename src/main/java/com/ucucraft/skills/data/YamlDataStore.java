@@ -29,6 +29,7 @@ public final class YamlDataStore implements DataStore {
             profile.classId(yaml.getString("class"));
             profile.level(yaml.getInt("level", 1));
             profile.xp(yaml.getDouble("xp", 0));
+            profile.setGuardStance(yaml.getBoolean("warrior.guard"), yaml.getLong("warrior.next-switch"));
         }
         return profile;
     }
@@ -39,6 +40,10 @@ public final class YamlDataStore implements DataStore {
         yaml.set("class", profile.classId());
         yaml.set("level", profile.level());
         yaml.set("xp", profile.xp());
+        if (profile.inGuardStance() || profile.nextStanceSwitch() > 0) {
+            yaml.set("warrior.guard", profile.inGuardStance());
+            yaml.set("warrior.next-switch", profile.nextStanceSwitch());
+        }
         try {
             yaml.save(file(profile.uuid()));
         } catch (IOException e) {

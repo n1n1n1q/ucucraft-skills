@@ -4,19 +4,19 @@ tiers:
   1:
     name: "<gray>Forceful</gray>"
     attributes:
-      attack_damage: 1.5
+      attack_damage: 0.3
   2:
     name: "<white>Brutal</white>"
     attributes:
-      attack_damage: 2.5
-      knockback_resistance: 0.1
+      attack_damage: 0.5
+      knockback_resistance: 0.02
   3:
     name: "<aqua>Merciless</aqua>"
     attributes:
-      attack_damage: 4.0
-      knockback_resistance: 0.15
+      attack_damage: 0.8
+      knockback_resistance: 0.03
   4:
     name: "<light_purple>Mythic</light_purple>"
     attributes:
-      attack_damage: 6.0
-      knockback_resistance: 0.2
+      attack_damage: 1.2
+      knockback_resistance: 0.04

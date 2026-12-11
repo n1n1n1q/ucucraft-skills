@@ -34,10 +34,10 @@ public final class ThiefCombat implements Listener {
                 || !(event.getEntity() instanceof Player player)) {
             return;
         }
-        if (thiefLevel(player) < config.raw().getInt("thief.fall.min-level", 2) || !player.isSneaking()) {
+        if (thiefLevel(player) < config.raw().getInt("thief.fall.min-level", 1) || !player.isSneaking()) {
             return;
         }
-        if (player.getFallDistance() <= config.raw().getDouble("thief.fall.max-blocks", 15.0)) {
+        if (player.getFallDistance() <= config.raw().getDouble("thief.fall.max-blocks", 6.0)) {
             event.setCancelled(true);
         }
     }
@@ -54,7 +54,7 @@ public final class ThiefCombat implements Listener {
         if (!isBehind(player, victim)) {
             return;
         }
-        event.setDamage(event.getDamage() * config.raw().getDouble("thief.backstab.multiplier", 1.5));
+        event.setDamage(event.getDamage() * config.raw().getDouble("thief.backstab.multiplier", 1.1));
         if (victim.getWorld() != null) {
             victim.getWorld().spawnParticle(Particle.CRIT, victim.getLocation().add(0, 1, 0), 15, 0.3, 0.3, 0.3, 0.2);
         }

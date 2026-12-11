@@ -1,5 +1,6 @@
 package com.ucucraft.skills.runes;
 
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
@@ -29,6 +30,8 @@ public final class RuneRegistry {
             "runes/bolt.yml", "runes/flow.yml",
     };
 
+    private static final NamespacedKey TABLE_PATTERN = new NamespacedKey("ucucraftskills", "trim_pattern");
+    private final Map<String, Enchantment> tablePatterns = new LinkedHashMap<>();
     private final Plugin plugin;
     private final Map<String, Rune> byId = new LinkedHashMap<>();
     private final Map<Enchantment, Rune> byEnchantment = new LinkedHashMap<>();
@@ -38,6 +41,16 @@ public final class RuneRegistry {
     }
 
     public void load() {
+        tablePatterns.clear();
+        var section = plugin.getConfig().getConfigurationSection("enchanting.table-patterns");
+        if (section != null) {
+            for (String id : section.getKeys(false)) {
+                var enchantKey = NamespacedKey.fromString(section.getString(id, ""));
+                var enchant = enchantKey == null ? null : Registry.ENCHANTMENT.get(enchantKey);
+                if (enchant == null) plugin.getLogger().warning("Unknown table enchantment for " + id);
+                else tablePatterns.put(id, enchant);
+            }
+        }
         byId.clear();
         byEnchantment.clear();
         seedDefaults();
@@ -79,6 +92,27 @@ public final class RuneRegistry {
         }
         int minLevel = Math.max(1, yaml.getInt("min-class-level", 1));
         return new Rune(id, pattern, enchantment, minLevel);
+    }
+
+    private static final String TEMPLATE_SUFFIX = "_ARMOR_TRIM_SMITHING_TEMPLATE";
+
+    static String templatePatternId(ItemStack item) {
+        if (item == null) {
+            return null;
+        }
+        String name = item.getType().name();
+        return name.endsWith(TEMPLATE_SUFFIX)
+                ? name.substring(0, name.length() - TEMPLATE_SUFFIX.length()).toLowerCase(Locale.ROOT)
+                : null;
+    }
+
+    Enchantment tableEnchantment(ItemStack item) {
+        if (item != null && item.getType() == org.bukkit.Material.PAPER) {
+            String id = item.getPersistentDataContainer().get(TABLE_PATTERN, org.bukkit.persistence.PersistentDataType.STRING);
+            return tablePatterns.get(id);
+        }
+        Rune rune = get(templatePatternId(item));
+        return rune == null ? null : rune.enchantment();
     }
 
     public Rune get(String id) {

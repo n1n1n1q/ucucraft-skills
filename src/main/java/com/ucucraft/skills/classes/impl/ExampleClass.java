@@ -35,10 +35,10 @@ public final class ExampleClass implements SkillClass {
 
     @Override
     public void applyBonuses(Player player, int level) {
-        double perLevel = config.raw().getDouble("classes.example.max-health-per-level", 1.0);
+        double perLevel = config.raw().getDouble("classes.example.max-health-per-level", 0.25);
         AttributeInstance health = player.getAttribute(Attribute.MAX_HEALTH);
         if (health != null) {
-            health.setBaseValue(BASE_MAX_HEALTH + perLevel * (level - 1));
+            health.setBaseValue(BASE_MAX_HEALTH + Math.min(config.raw().getDouble("classes.example.max-health-bonus", 2.0), perLevel * (level - 1)));
         }
     }
 

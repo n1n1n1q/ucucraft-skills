@@ -1,10 +1,14 @@
 # UcucraftSkills — agent guide
 
-Paper **26.2** plugin, Java **25**, Gradle (Kotlin DSL). Adds player classes/specialties
+Paper **26.4** plugin, Java **25**, Gradle (Kotlin DSL). Adds player classes/specialties
 ("skills") with level progression, a scroll item that grants a class, per-class bonuses, and a
 minigame module that revamps regular mechanics.
 
 This file is the map for anyone (human or AI) extending the plugin. Read it before touching code.
+
+Start with `docs/architecture.md` and the guide for the profession being changed. Ordinary enchantments cap at I. Runesmith trim levels and carved levels have separate rules. Skills checks Items tags and supplies the blacksmith service.
+
+[Architecture](docs/architecture.md) · [Profession guides](docs) · [Workspace map](https://github.com/n1n1n1q/ucucraft-map/blob/main/WORKSPACE_MAP.md)
 
 ## Golden rules
 1. Reuse Paper/Adventure and the JDK. Don't reinvent what a standard library already does.
@@ -13,6 +17,8 @@ This file is the map for anyone (human or AI) extending the plugin. Read it befo
 4. **Every user-facing string lives in `lang/*.yml`.** Never hardcode a message in Java.
 5. **Every tunable lives in `config.yml`.** Classes are code-registered but read numbers from config.
 6. The message prefix is `config.yml -> prefix` and is applied by `LangManager`. Never hardcode it.
+
+Stock configs and language files from 0.1.0 and 0.2.0 update automatically. Customized files keep their values. Check the shipped config for balance changes. Existing player profiles keep their class and level.
 
 ## Build & run
 ```
@@ -38,11 +44,11 @@ methods; none reaches into another's internals.
 | `classes` | `SkillClass`, `SkillClassRegistry`, `ClassManager` (assign/xp/level/bonuses), `BonusType`. |
 | `item` | `ScrollItem` (builds/identifies the scroll via PDC), `ScrollListener`. |
 | `minigame` | `Minigame`, `MinigameSession`, `MinigameResult`, `MinigameManager` + `games/`. |
-| `smithing` | Blacksmith crafting: `GearTier`/`GearType`, data-driven `Modifier`/`ModifierRegistry`/`ModifierService`/`ModifierRoller`, `HarderRecipes`, `RoseGold` (soft dep), `SmithingManager`. |
+| `smithing` | Hammer forging at anvils, class access for UcucraftItems, modifier rolls and item attributes. |
 | `hunter` | Hunter (ranged): reuses the smithing modifier system for bows/crossbows via `HunterManager`; combat abilities in `HunterCombat`/`HunterCrossbow`; `GlowService`/`GlowPolicy` expose the highlight ability as a Bukkit service. |
 | `thief` | Thief (stealth): `ThiefManager` (lockpicking), `ThiefCombat` (fall/backstab), `ThiefPickpocket`, `ThiefSmoke`; soft-dep hooks `Lockpick` (ucucraft-items) and `CountriesHook` (Countries API). |
-| `warrior` | Warrior (melee): data-driven `Stance`/`StanceRegistry` (`stances/*.yml`), `StanceService` (+`StancePolicy`, exposed as a Bukkit service), `StanceApplier`, `WarriorCombat` (glance/parry/stun in one listener), `StunService`, `FervorService`, `WarCryService`, `DuelService` (the riposte cry's formal duel), `StanceEffects`, `StanceMenu`; `WarriorManager` wires and ticks it. |
-| `runes` | Runesmith (enchanting): data-driven `Rune`/`RuneRegistry` (`runes/*.yml`, one per vanilla trim pattern), `RuneRoller`, `RuneService` (PDC + trim/enchant/lore), `RunesmithManager` (carve/upgrade/duplicate/transfer/strip/read), `ResonanceService` (level-4 passive), `EnchantmentGate` (the six-path vanilla enchant cap, applies to every player). |
+| `warrior` | WarriorCombat handles charged melee hits and shield defense against hostile mobs. Level 3 unlocks mutually exclusive Assault and Guard stances. |
+| `runes` | Runesmith (enchanting): data-driven `Rune`/`RuneRegistry` (`runes/*.yml`, one per vanilla trim pattern), `RuneRoller`, `RuneService` (PDC + trim/enchant/lore), `RunesmithManager` (carve/upgrade/duplicate/transfer/strip/read), `ResonanceService` (level-4 passive), `EnchantmentGate` (vanilla enchant cap, enabled by default). |
 | `command` | `SkillsCommand` — the single `/skills` entry point. |
 
 Persistence goes through `DataStore`; only `YamlDataStore` exists today. To add SQLite/MySQL,
@@ -60,10 +66,10 @@ can read to add a visual cue a non-hearing player compensates through their clas
 - Add a minigame → `docs/adding-a-minigame.md`
 - Minigame catalogue & design → `docs/minigames.md`
 - Overall layout & data flow → `docs/architecture.md`
-- Blacksmith class & crafting gates → `docs/blacksmith.md`
+- Blacksmith class & bonus rolls → `docs/blacksmith.md`
 - Hunter class (bows/crossbows, ranged abilities, glow API) → `docs/hunter.md`
 - Thief class (lockpicking, backstab, pickpocket, smoke; Countries/items soft-deps) → `docs/thief.md`
-- Warrior class (stances, glance/parry/stun, Fervor, war cries, stance API) → `docs/warrior.md`
+- Warrior melee perks → `docs/warrior.md`
 - Runesmith class (enchant carving via armor trims, the six-path enchant cap) → `docs/runesmith.md`
 - Weapon/tool/armor modifiers (data-driven) → `docs/modifiers.md`
 

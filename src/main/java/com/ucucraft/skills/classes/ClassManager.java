@@ -59,6 +59,10 @@ public final class ClassManager implements Listener {
             return false;
         }
         PlayerProfile profile = profile(player);
+        SkillClass previous = registry.get(profile.classId());
+        if (previous != null) {
+            previous.clearBonuses(player);
+        }
         profile.classId(skillClass.id());
         profile.level(1);
         profile.xp(0);
@@ -79,6 +83,34 @@ public final class ClassManager implements Listener {
         store.save(profile);
     }
 
+    public void warriorStance(Player player, String choice) {
+        PlayerProfile profile = profile(player);
+        if (!config.raw().getBoolean("warrior.enabled", true)
+                || !profile.hasWarriorStances()) {
+            lang.send(player, "stance.locked");
+            return;
+        }
+        boolean guard = profile.inGuardStance();
+        if (choice == null || (guard ? "guard" : "assault").equalsIgnoreCase(choice)) {
+            lang.send(player, guard ? "stance.guard" : "stance.assault");
+            return;
+        }
+        if (!"assault".equalsIgnoreCase(choice) && !"guard".equalsIgnoreCase(choice)) {
+            lang.send(player, "stance.usage");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long remaining = profile.nextStanceSwitch() - now;
+        if (remaining > 0) {
+            lang.send(player, "stance.cooldown", Map.of("seconds", String.valueOf(Math.ceilDiv(remaining, 1000))));
+            return;
+        }
+        long cooldown = Math.max(0, config.raw().getInt("warrior.switch-cooldown-seconds", 10));
+        profile.setGuardStance("guard".equalsIgnoreCase(choice), now + cooldown * 1000);
+        store.save(profile);
+        lang.send(player, profile.inGuardStance() ? "stance.guard" : "stance.assault");
+    }
+
     public void addXp(Player player, double amount) {
         PlayerProfile profile = profile(player);
         SkillClass skillClass = registry.get(profile.classId());
@@ -90,18 +122,20 @@ public final class ClassManager implements Listener {
         profile.xp(profile.xp() + amount);
 
         int maxLevel = config.maxLevel();
-        boolean leveled = false;
+        int previousLevel = profile.level();
         while (profile.level() < maxLevel && profile.xp() >= skillClass.xpForLevel(profile.level())) {
             profile.xp(profile.xp() - skillClass.xpForLevel(profile.level()));
             profile.level(profile.level() + 1);
-            leveled = true;
         }
 
-        if (leveled) {
+        if (profile.level() > previousLevel) {
             skillClass.applyBonuses(player, profile.level());
             lang.send(player, "class.level-up", Map.of(
                     "class", lang.plain(skillClass.displayNameKey()),
                     "level", String.valueOf(profile.level())));
+            if (previousLevel < 3 && profile.hasWarriorStances() && config.raw().getBoolean("warrior.enabled", true)) {
+                lang.send(player, "stance.usage");
+            }
             if (profile.level() >= maxLevel) {
                 lang.send(player, "class.max-level");
             }

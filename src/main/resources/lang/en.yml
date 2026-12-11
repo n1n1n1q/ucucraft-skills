@@ -18,13 +18,12 @@ help:
   entries:
     - "<yellow>/skills help</yellow> <gray>- show this help"
     - "<yellow>/skills class</yellow> <gray>- show your class, level and XP"
+    - "<yellow>/skills stance [assault|guard]</yellow> <gray>- show or switch Warrior stance (level 3)"
     - "<yellow>/skills class remove</yellow> <gray>- forget your class"
     - "<yellow>/skills minigame <id></yellow> <gray>- play a minigame"
     - "<yellow>/skills scroll [class]</yellow> <gray>- get a class scroll (admin)"
     - "<yellow>/skills set <class> [player]</yellow> <gray>- assign a class (admin)"
     - "<yellow>/skills addxp <amount> [player]</yellow> <gray>- grant XP (admin)"
-    - "<yellow>/skills particles [on|off]</yellow> <gray>- toggle warrior stance particles"
-    - "<yellow>/skills stances</yellow> <gray>- choose your warrior stance pool"
     - "<yellow>/skills reload</yellow> <gray>- reload config and language (admin)"
 
 # Display names for classes (user-facing, MiniMessage).
@@ -35,6 +34,13 @@ class-names:
   thief: "<gradient:#5a4b81:#9b8cc4>Thief</gradient>"
   warrior: "<gradient:#c1121f:#f08a5d>Warrior</gradient>"
   runesmith: "<gradient:#8e6bd6:#43c6e0>Runesmith</gradient>"
+
+stance:
+  locked: "<gray>Warrior stances unlock at Warrior level 3."
+  cooldown: "<gray>You can switch stances again in <seconds>s."
+  assault: "<green>Assault stance. Fully charged sword and axe hits deal extra damage to hostile mobs."
+  guard: "<green>Guard stance. Hold a shield in your offhand to take less melee damage from hostile mobs."
+  usage: "<yellow>Choose a stance with /skills stance assault or /skills stance guard."
 
 class:
   none: "<gray>You have no class. Use a Scroll to choose one."
@@ -53,6 +59,8 @@ scroll:
 
 # Blacksmith crafting / modifier system.
 smithing:
+  hammer-class: "<red>Only a blacksmith can use this hammer."
+  hammer-gear: "<gray>Hold one melee weapon, tool or armor piece in your main hand."
   master-locked: "<red>Only a level <yellow><level></yellow> blacksmith can forge <yellow><tier></yellow> gear."
   craft-one-at-a-time: "<red>Forge one piece at a time."
   modifier-applied: "<green>Your work pays off — <name> <green>quality!"
@@ -100,71 +108,7 @@ thief:
   smoke-deployed: "<dark_gray>You vanish in a cloud of smoke."
   smoke-cooldown: "<red>Your smoke bomb isn't ready — wait <yellow><seconds></yellow>s."
 
-# Warrior stances, combat rolls and war cries.
-warrior:
-  # Stance display names. Override the `name` in stances/<id>.yml; keep the ids in sync with it.
-  stance-names:
-    neutral: "<gray>Free</gray>"
-    onslaught: "<color:#C1121F>Onslaught</color>"
-    guard: "<color:#4A6FA5>Guard</color>"
-    skirmish: "<color:#3FA34D>Skirmish</color>"
-    phalanx: "<color:#C89B3C>Phalanx</color>"
-    cleave: "<color:#E07A1F>Cleave</color>"
-    sunder: "<color:#6A3FA0>Sunder</color>"
-    riposte: "<color:#DCDCDC>Riposte</color>"
-  warcry-names:
-    menace: "Menace"
-    bulwark: "Bulwark"
-    dash: "Dash"
-    spear: "Spears Forward"
-    whirlwind: "Whirlwind"
-    quake: "Earthquake"
-    challenge: "Challenge"
-  stance-changed: "<green>Stance: <yellow><stance></yellow>."
-  stance-warmup: "<gray>Settling into <yellow><stance></yellow>..."
-  stance-interrupted: "<red>The blow breaks your footing — the switch is cancelled."
-  stance-cooldown: "<red>Not yet — wait <yellow><seconds></yellow>s before switching again."
-  stance-locked: "<red><stance> <red>needs a level <yellow><level></yellow> warrior."
-  stance-blocked: "<red><stance> <red>is not allowed here."
-  stance-wrong-weapon: "<red>The wrong weapon for <stance><red>."
-  stance-none: "<gray>Nothing else to switch to with this weapon."
-  # Boss-bar HUD title, shown while a melee weapon is held; the bar's fill is the Fervor fraction.
-  # The visual half of every roll — the sound is the other half.
-  hud: "<yellow><stance></yellow> <dark_gray>·</dark_gray> <gold>Fervor <white><fervor>"
-  hud-suspended: "<gray><stance> <dark_gray>·</dark_gray> <gold>Fervor <gray><fervor> <dark_gray>(suspended)"
-  # Shown on the boss bar while a war cry recharges; the bar's fill is the remaining cooldown.
-  hud-cooldown: "<aqua><stance></aqua> <dark_gray>·</dark_gray> <aqua>War cry <white><seconds>s"
-  parry: "<white>Parried!"
-  glance: "<gray>Glanced off!"
-  riposte: "<white>Riposte!"
-  stun: "<gold>Stunned!"
-  # The riposte war cry's formal duel. <seconds>/<opponent>; <mine>/<theirs> are the damage tallies.
-  duel-start: "<gold>Duel! <yellow><opponent></yellow> <dark_gray>·</dark_gray> <white><seconds>s"
-  duel-bar: "<gold>Duel <white><seconds>s <dark_gray>·</dark_gray> <red><mine></red> vs <blue><theirs></blue>"
-  duel-win: "<gold>You won the duel against <yellow><opponent></yellow>!"
-  duel-loss: "<gray>You lost the duel against <yellow><opponent></yellow>."
-  duel-draw: "<gray>Your duel with <yellow><opponent></yellow> ends in a draw."
-  duel-no-target: "<gray>No one nearby to challenge."
-  warcry-used: "<gold>You let out <yellow><cry></yellow>!"
-  warcry-broadcast: "<gold><player> lets out <yellow><cry></yellow>!"
-  warcry-none: "<gray>This stance has nothing to shout about."
-  warcry-locked: "<red>War cries need a level <yellow><level></yellow> warrior."
-  warcry-cooldown: "<red>Your voice is spent — wait <yellow><seconds></yellow>s."
-  warcry-fervor: "<red>Not enough Fervor — you need <yellow><fervor></yellow>."
-  particles-on: "<green>Warrior particles enabled."
-  particles-off: "<gray>Warrior particles disabled. Sound cues stay on."
-  # The stance-pool menu (/skills stances). <used>/<max> are the filled and total pool slots.
-  pool-title: "<dark_gray>Stance Pool <gray>(<yellow><used></yellow>/<yellow><max></yellow>)"
-  pool-in: "<green>✔ In your pool — click to remove"
-  pool-add: "<gray>Click to add to your pool"
-  pool-locked: "<red>Locked — needs a level <yellow><level></yellow> warrior"
-  pool-affinity: "<dark_gray>Favours a <gray><weapon></gray>"
-  pool-full: "<red>Your pool is full (<yellow><max></yellow>). Remove one first."
-  pool-added: "<green>Added <stance> <green>to your pool."
-  pool-removed: "<gray>Removed <stance> <gray>from your pool."
-  pool-not-warrior: "<red>Only a warrior can choose a stance pool."
-
-# Runesmith: enchant carving via armour trims.
+# Runesmith carving and enchantments.
 runes:
   # Display names for the 18 vanilla trim patterns. Override the file's own comment; keep the ids
   # in sync with runes/<id>.yml.
@@ -240,3 +184,15 @@ minigame:
   sequence-show: "<yellow><sequence></yellow>"
   sequence-your-turn: "<aqua>Your turn! Repeat the sequence."
   sequence-wrong: "<red>Wrong! The sequence broke."
+
+trim-table:
+  anvil-hint: "You can rename an item here. A Runesmith can combine two inputs."
+  hint: "For trim enchanting, sneak and use this table with an empty main hand."
+  title: "Trim enchanting"
+  gear: "Left · Select gear from your inventory"
+  trim: "Right · Select a trim template"
+  choose: "Select gear and a template below"
+  unavailable: "Incompatible, restricted, or already at maximum"
+  confirm: "Apply · 1 template and <cost> XP levels"
+  low-xp: "You need more XP levels for this enchantment."
+  applied: "Enchantment applied."

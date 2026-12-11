@@ -5,18 +5,18 @@ tiers:
   1:
     name: "<gray>Sharp</gray>"
     attributes:
-      attack_damage: 1.0
+      attack_damage: 0.2
   2:
     name: "<white>Keen</white>"
     attributes:
-      attack_damage: 2.0
+      attack_damage: 0.4
   3:
     name: "<aqua>Deadly</aqua>"
     attributes:
-      attack_damage: 3.0
-      attack_speed: 0.2
+      attack_damage: 0.6
+      attack_speed: 0.04
   4:
     name: "<gold>Legendary</gold>"
     attributes:
-      attack_damage: 5.0
-      attack_speed: 0.4
+      attack_damage: 1.0
+      attack_speed: 0.08

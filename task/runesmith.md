@@ -1,9 +1,6 @@
 # Runesmith (РУНАР)
 
-The second crafting class, and the one that owns **enchanting**. Vanilla enchanting still works for
-everyone but is capped low (`enchanting.default-max-level`, default 2); a **rune** — an armour trim
-carved by a runesmith — is the only way to push one enchantment past that cap, or to grant one that
-is otherwise unobtainable. Grant it like any class: `/skills set runesmith [player]` or a
+The second crafting class, and the one that owns **enchanting**. Ordinary enchanting gives at most level I per enchantment. Runesmiths can improve compatible gear with trim templates or carve a specialist rune. Grant it like any class: `/skills set runesmith [player]` or a
 `runesmith` scroll.
 
 Code: [`classes/impl/RunesmithClass.java`](../src/main/java/com/ucucraft/skills/classes/impl/RunesmithClass.java)
@@ -60,9 +57,7 @@ carve gets its own roll.
 
 ## Notes
 
-- The gate is sealed on six paths, not one: enchanting table, **anvil** (two capped books must not
-  combine past the cap — the one that leaks in practice), villager trades, chest loot, fishing,
-  grindstone. One `EnchantmentGate` holds the clamp; `skills.enchanting.bypass` skips all six.
+- The ordinary grant and inventory rules are maintained in the [Runesmith guide](../docs/runesmith.md).
 - The rune lives in the item's PDC; the trim and the applied `Enchantment` are rendered from it, so
   an anvil can never quietly change the real level.
 - Vanilla smithing refuses already-trimmed armour, so upgrades cancel `PrepareSmithingEvent` and

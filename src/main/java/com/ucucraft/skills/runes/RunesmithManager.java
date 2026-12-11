@@ -18,14 +18,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.SmithingInventory;
-import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -44,7 +41,7 @@ import java.util.function.Consumer;
  */
 public final class RunesmithManager implements Listener {
 
-    private static final String TEMPLATE_SUFFIX = "_ARMOR_TRIM_SMITHING_TEMPLATE";
+
 
     private static final Map<Material, TrimMaterial> TRIM_INGREDIENTS = Map.ofEntries(
             Map.entry(Material.COPPER_INGOT, TrimMaterial.COPPER),
@@ -90,36 +87,15 @@ public final class RunesmithManager implements Listener {
         this.copyFlagKey = new NamespacedKey(plugin, "rune_template_is_copy");
     }
 
-    // --- Smithing table: carve / upgrade preview -----------------------------------------------
-
-    @EventHandler
-    public void onPrepareSmithing(PrepareSmithingEvent event) {
-        if (!enabled()) {
-            return;
-        }
-        SmithingInventory inv = event.getInventory();
-        Rune rune = patternRune(inv.getInputTemplate());
-        TrimMaterial material = trimMaterialOf(inv.getInputMineral());
-        ItemStack base = inv.getInputEquipment();
-        if (rune == null || material == null || base == null || GearType.of(base.getType()) != GearType.ARMOR) {
-            return;
-        }
-        // Vanilla refuses to preview a trim over already-trimmed armor (the upgrade case); show one
-        // anyway so the slot isn't misleadingly empty. Cosmetic only — onSmithingClick does the work.
-        ItemStack preview = base.clone();
-        ItemMeta meta = preview.getItemMeta();
-        if (meta instanceof ArmorMeta armorMeta) {
-            armorMeta.setTrim(new ArmorTrim(material, rune.pattern()));
-            preview.setItemMeta(armorMeta);
-            event.setResult(preview);
-        }
-    }
-
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onSmithingClick(InventoryClickEvent event) {
-        if (!enabled() || !(event.getInventory() instanceof SmithingInventory smithing)
+        if (!enabled() || !event.isShiftClick() || !(event.getInventory() instanceof SmithingInventory smithing)
                 || event.getSlotType() != InventoryType.SlotType.RESULT
                 || !(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        int level = runesmithLevel(player);
+        if (level < 1) {
             return;
         }
         ItemStack templateItem = smithing.getInputTemplate();
@@ -129,15 +105,9 @@ public final class RunesmithManager implements Listener {
         if (rune == null || materialItem == null || base == null) {
             return; // not one of our combos; let vanilla behave normally (or do nothing)
         }
-        // Ours from here — always cancel (this also covers "shift-click blocked": every click on
-        // the result slot is intercepted uniformly, so a carve can never happen twice per click).
+        // A runesmith requests a carve by shift-clicking. Ordinary clicks apply a cosmetic trim.
         event.setCancelled(true);
 
-        int level = runesmithLevel(player);
-        if (level < 1) {
-            lang.send(player, "runes.carve-not-runesmith");
-            return;
-        }
         TrimMaterial trimMaterial = trimMaterialOf(materialItem);
         int tier = trimMaterial == null ? 0 : roller.materialTier(trimMaterial);
         if (tier < 1) {
@@ -284,7 +254,7 @@ public final class RunesmithManager implements Listener {
             return;
         }
 
-        String templatePattern = templatePatternId(main);
+        String templatePattern = RuneRegistry.templatePatternId(main);
         if (templatePattern != null && registry.get(templatePattern) != null) {
             event.setCancelled(true);
             duplicate(player, main, level);
@@ -302,7 +272,7 @@ public final class RunesmithManager implements Listener {
         GearType mainCategory = GearType.of(main.getType());
         if (mainCategory != null && mainCategory != GearType.ARMOR) {
             ItemStack off = player.getInventory().getItemInOffHand();
-            String offPattern = templatePatternId(off);
+            String offPattern = RuneRegistry.templatePatternId(off);
             Rune rune = offPattern == null ? null : registry.get(offPattern);
             if (rune != null) {
                 event.setCancelled(true);
@@ -494,18 +464,8 @@ public final class RunesmithManager implements Listener {
                 ? profile.level() : 0;
     }
 
-    private String templatePatternId(ItemStack item) {
-        if (item == null) {
-            return null;
-        }
-        String name = item.getType().name();
-        return name.endsWith(TEMPLATE_SUFFIX)
-                ? name.substring(0, name.length() - TEMPLATE_SUFFIX.length()).toLowerCase(Locale.ROOT)
-                : null;
-    }
-
     private Rune patternRune(ItemStack template) {
-        String id = templatePatternId(template);
+        String id = RuneRegistry.templatePatternId(template);
         return id == null ? null : registry.get(id);
     }
 

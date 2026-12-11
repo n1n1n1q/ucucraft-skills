@@ -17,13 +17,12 @@ help:
   entries:
     - "<yellow>/skills help</yellow> <gray>- показати цю довідку"
     - "<yellow>/skills class</yellow> <gray>- показати клас, рівень і досвід"
+    - "<yellow>/skills stance [assault|guard]</yellow> <gray>- переглянути або змінити стійку воїна (рівень 3)"
     - "<yellow>/skills class remove</yellow> <gray>- забути клас"
     - "<yellow>/skills minigame <id></yellow> <gray>- зіграти в міні-гру"
     - "<yellow>/skills scroll [class]</yellow> <gray>- отримати сувій класу (адмін)"
     - "<yellow>/skills set <class> [player]</yellow> <gray>- призначити клас (адмін)"
     - "<yellow>/skills addxp <amount> [player]</yellow> <gray>- видати досвід (адмін)"
-    - "<yellow>/skills particles [on|off]</yellow> <gray>- перемкнути частинки стійок воїна"
-    - "<yellow>/skills stances</yellow> <gray>- обрати пул стійок воїна"
     - "<yellow>/skills reload</yellow> <gray>- перезавантажити конфіг і мову (адмін)"
 
 # Відображувані назви класів (для гравців, MiniMessage).
@@ -34,6 +33,13 @@ class-names:
   thief: "<gradient:#5a4b81:#9b8cc4>Злодій</gradient>"
   warrior: "<gradient:#c1121f:#f08a5d>Воїн</gradient>"
   runesmith: "<gradient:#8e6bd6:#43c6e0>Рунар</gradient>"
+
+stance:
+  locked: "<gray>Стійки відкриваються на третьому рівні воїна."
+  cooldown: "<gray>Змінити стійку можна буде через <seconds> с."
+  assault: "<green>Наступальна стійка. Повністю заряджені удари мечем або сокирою завдають ворожим мобам додаткової шкоди."
+  guard: "<green>Захисна стійка. Тримай щит у другій руці, щоб отримувати менше шкоди від ворожих мобів у ближньому бою."
+  usage: "<yellow>Обери стійку командою /skills stance assault або /skills stance guard."
 
 class:
   none: "<gray>У вас немає класу. Використайте Сувій, щоб обрати."
@@ -52,6 +58,8 @@ scroll:
 
 # Ковальство / система модифікаторів.
 smithing:
+  hammer-class: "<red>Цим молотом може користуватися лише коваль."
+  hammer-gear: "<gray>Візьми в основну руку одну зброю ближнього бою, інструмент або частину обладунку."
   master-locked: "<red>Лише ремісник <yellow><level></yellow> рівня може кувати <yellow><tier></yellow> спорядження."
   craft-one-at-a-time: "<red>Куй по одному предмету за раз."
   modifier-applied: "<green>Праця не марна — якість <name><green>!"
@@ -100,70 +108,6 @@ thief:
   smoke-cooldown: "<red>Димова бомба ще не готова — зачекайте <yellow><seconds></yellow>с."
 
 # Стійки, бойові кидки та бойові кличі воїна.
-warrior:
-  # Назви стійок. Перекривають `name` у stances/<id>.yml; id мають збігатися.
-  stance-names:
-    neutral: "<gray>Вільна</gray>"
-    onslaught: "<color:#C1121F>Наступ</color>"
-    guard: "<color:#4A6FA5>Оборона</color>"
-    skirmish: "<color:#3FA34D>Натиск</color>"
-    phalanx: "<color:#C89B3C>Стіна</color>"
-    cleave: "<color:#E07A1F>Розкол</color>"
-    sunder: "<color:#6A3FA0>Злам</color>"
-    riposte: "<color:#DCDCDC>Відповідь</color>"
-  warcry-names:
-    menace: "Погроза"
-    bulwark: "Оплот"
-    dash: "Ривок"
-    spear: "Спис вперед"
-    whirlwind: "Вихор"
-    quake: "Землетрус"
-    challenge: "Виклик"
-  stance-changed: "<green>Стійка: <yellow><stance></yellow>."
-  stance-warmup: "<gray>Переходите в <yellow><stance></yellow>..."
-  stance-interrupted: "<red>Удар збиває вас — перехід скасовано."
-  stance-cooldown: "<red>Ще ні — зачекайте <yellow><seconds></yellow>с до наступної зміни."
-  stance-locked: "<red><stance> <red>потребує воїна <yellow><level></yellow> рівня."
-  stance-blocked: "<red><stance> <red>тут заборонена."
-  stance-wrong-weapon: "<red>Не та зброя для <stance><red>."
-  stance-none: "<gray>З цією зброєю більше нема на що перемикатись."
-  # Заголовок бос-бару, поки в руці холодна зброя; заповнення смуги — частка Запалу.
-  # Візуальна половина кожного кидка; друга половина це звук.
-  hud: "<yellow><stance></yellow> <dark_gray>·</dark_gray> <gold>Запал <white><fervor>"
-  hud-suspended: "<gray><stance> <dark_gray>·</dark_gray> <gold>Запал <gray><fervor> <dark_gray>(призупинено)"
-  # Показується на смузі боса, поки бойовий клич відновлюється; заповнення = залишок перезарядки.
-  hud-cooldown: "<aqua><stance></aqua> <dark_gray>·</dark_gray> <aqua>Клич <white><seconds>с"
-  parry: "<white>Парирування!"
-  glance: "<gray>Ковзнув повз!"
-  riposte: "<white>Відповідь!"
-  stun: "<gold>Оглушено!"
-  # Двобій бойового кличу «Виклик». <seconds>/<opponent>; <mine>/<theirs> — рахунок завданої шкоди.
-  duel-start: "<gold>Двобій! <yellow><opponent></yellow> <dark_gray>·</dark_gray> <white><seconds>с"
-  duel-bar: "<gold>Двобій <white><seconds>с <dark_gray>·</dark_gray> <red><mine></red> проти <blue><theirs></blue>"
-  duel-win: "<gold>Ви перемогли у двобої з <yellow><opponent></yellow>!"
-  duel-loss: "<gray>Ви програли двобій <yellow><opponent></yellow>."
-  duel-draw: "<gray>Ваш двобій з <yellow><opponent></yellow> завершився внічию."
-  duel-no-target: "<gray>Поруч нема кого викликати."
-  warcry-used: "<gold>Ви видаєте <yellow><cry></yellow>!"
-  warcry-broadcast: "<gold><player> видає <yellow><cry></yellow>!"
-  warcry-none: "<gray>Цій стійці нема чого кричати."
-  warcry-locked: "<red>Бойові кличі потребують воїна <yellow><level></yellow> рівня."
-  warcry-cooldown: "<red>Голос сів — зачекайте <yellow><seconds></yellow>с."
-  warcry-fervor: "<red>Замало Запалу — потрібно <yellow><fervor></yellow>."
-  particles-on: "<green>Частинки воїна увімкнено."
-  particles-off: "<gray>Частинки воїна вимкнено. Звукові підказки лишаються."
-  # Меню пулу стійок (/skills stances). <used>/<max> — зайняті та всі слоти пулу.
-  pool-title: "<dark_gray>Пул стійок <gray>(<yellow><used></yellow>/<yellow><max></yellow>)"
-  pool-in: "<green>✔ У вашому пулі — натисніть, щоб прибрати"
-  pool-add: "<gray>Натисніть, щоб додати до пулу"
-  pool-locked: "<red>Заблоковано — потрібен воїн рівня <yellow><level></yellow>"
-  pool-affinity: "<dark_gray>Найкраще з <gray><weapon></gray>"
-  pool-full: "<red>Ваш пул заповнений (<yellow><max></yellow>). Спершу приберіть одну."
-  pool-added: "<green>Додано <stance> <green>до вашого пулу."
-  pool-removed: "<gray>Прибрано <stance> <gray>з вашого пулу."
-  pool-not-warrior: "<red>Лише воїн може обрати пул стійок."
-
-# Рунар: карбування чарів через оздоблення обладунку.
 runes:
   # Назви 18 ванільних візерунків оздоблення. Id мають збігатися з runes/<id>.yml.
   pattern-names:
@@ -238,3 +182,15 @@ minigame:
   sequence-show: "<yellow><sequence></yellow>"
   sequence-your-turn: "<aqua>Ваша черга! Повторіть послідовність."
   sequence-wrong: "<red>Помилка! Послідовність перервано."
+
+trim-table:
+  anvil-hint: "Тут можна перейменувати предмет. Поєднувати два предмети може рунар."
+  hint: "Щоб зачарувати шаблоном, присядьте та відкрийте стіл із порожньою основною рукою."
+  title: "Зачарування шаблонами"
+  gear: "Ліворуч · Оберіть спорядження в інвентарі"
+  trim: "Праворуч · Оберіть ковальський шаблон"
+  choose: "Оберіть спорядження та шаблон унизу"
+  unavailable: "Несумісне, обмежене або вже досягло максимуму"
+  confirm: "Застосувати · 1 шаблон і <cost> рівнів досвіду"
+  low-xp: "Для зачарування бракує рівнів досвіду."
+  applied: "Зачарування застосовано."

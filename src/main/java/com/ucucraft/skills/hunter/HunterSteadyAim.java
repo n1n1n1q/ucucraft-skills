@@ -120,7 +120,7 @@ public final class HunterSteadyAim implements Listener {
                 || !arrow.getPersistentDataContainer().has(steadyKey, PersistentDataType.BYTE)) {
             return;
         }
-        double multiplier = config.raw().getDouble("hunter.steady-aim.damage-multiplier", 1.6);
+        double multiplier = config.raw().getDouble("hunter.steady-aim.damage-multiplier", 1.1);
         event.setDamage(event.getDamage() * multiplier);
     }
 

@@ -1,9 +1,9 @@
 name: UcucraftSkills
 version: '${version}'
 main: com.ucucraft.skills.SkillsPlugin
-api-version: '1.21'
+api-version: '26.4'
 authors: [ucucraft]
-description: Classes/specialties, level progression and minigames.
+description: Optional player professions with class scrolls, smithing, rune carving, and specialist trim enchanting.
 # Optional integrations. The plugin runs without them; thief lockpicking uses both when present.
 softdepend: [Countries, UcucraftItems]
 
@@ -23,7 +23,4 @@ permissions:
     default: true
   skills.admin:
     description: Grant classes, give scrolls, run admin commands.
-    default: op
-  skills.enchanting.bypass:
-    description: Skip the vanilla enchant-level cap (EnchantmentGate) everywhere it applies.
     default: op
