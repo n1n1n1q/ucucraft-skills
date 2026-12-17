@@ -176,6 +176,16 @@ thief:
     cooldown-seconds: 10
     alert-on-fail: true     # tell the victim when a pickpocket fails
     alert-victim: true      # tell the victim when a pickpocket succeeds
+  # Intrusion stealth on foreign country land (Countries raids). The owners' "someone is
+  # intruding" alert waits delay-seconds-per-level x level seconds (up to max-delay-seconds).
+  # From silent-level there is no alert on entry at all, only when the Thief breaks, places or
+  # opens something. A breach charge always alerts. Needs the Countries plugin.
+  stealth:
+    enabled: true
+    min-level: 1
+    delay-seconds-per-level: 3
+    max-delay-seconds: 60
+    silent-level: 5
   # Level 3: Smoke Screen (sneak + swap-hand / F).
   smoke:
     min-level: 3

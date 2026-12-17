@@ -39,6 +39,7 @@ import com.ucucraft.skills.smithing.ModifierRoller;
 import com.ucucraft.skills.smithing.ModifierService;
 import com.ucucraft.skills.smithing.SmithingManager;
 import com.ucucraft.skills.thief.CountriesHook;
+import com.ucucraft.skills.thief.ThiefStealth;
 import com.ucucraft.skills.thief.Lockpick;
 import com.ucucraft.skills.thief.ThiefCombat;
 import com.ucucraft.skills.thief.ThiefManager;
@@ -120,6 +121,11 @@ public final class SkillsPlugin extends JavaPlugin {
         ThiefCombat thiefCombat = new ThiefCombat(configManager, classManager);
         ThiefPickpocket thiefPickpocket = new ThiefPickpocket(configManager, classManager, lang, minigameManager);
         ThiefSmoke thiefSmoke = new ThiefSmoke(configManager, classManager, lang);
+        try {
+            ThiefStealth.register(this, configManager, classManager);
+        } catch (NoClassDefFoundError noCountries) {
+            // Countries absent: no intrusion alerts to soften.
+        }
 
         WarriorCombat combat = new WarriorCombat(this, configManager, classManager);
         getServer().getPluginManager().registerEvents(combat, this);
