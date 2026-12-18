@@ -1,11 +1,11 @@
 package com.ucucraft.skills.command;
 
 import com.ucucraft.skills.lang.LangManager;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Entity;
+import com.ucucraft.skills.util.ActionBars;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -25,36 +25,37 @@ import java.util.UUID;
  * final damage dealt on their action bar. Read-only — it runs at {@code MONITOR} and never touches
  * the event, so it reports exactly what the target loses after every other plugin and vanilla armour.
  */
-public final class DamageMeter implements TabExecutor, Listener {
+public final class DamageMeter implements Listener {
 
+    private final Plugin plugin;
     private final LangManager lang;
     private final Set<UUID> showing = new HashSet<>();
 
-    public DamageMeter(LangManager lang) {
+    public DamageMeter(Plugin plugin, LangManager lang) {
+        this.plugin = plugin;
         this.lang = lang;
     }
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("skills.admin")) {
+    /** /skills damage [on|off]: toggles the readout, or sets it when a state is given. */
+    void toggle(CommandSender sender, String state) {
+        if (!sender.hasPermission(SkillsCommand.ADMIN)) {
             lang.send(sender, "general.no-permission");
-            return true;
+            return;
         }
         if (!(sender instanceof Player player)) {
             lang.send(sender, "general.players-only");
-            return true;
+            return;
         }
         UUID uuid = player.getUniqueId();
-        boolean wanted = args.length >= 1
-                ? args[0].equalsIgnoreCase("on")
+        boolean wanted = state != null
+                ? state.equalsIgnoreCase("on")
                 : !showing.contains(uuid);
         if (wanted) {
             showing.add(uuid);
         } else {
             showing.remove(uuid);
         }
-        lang.send(player, wanted ? "damage.on" : "damage.off");
-        return true;
+        lang.send(player, wanted ? "damage.enabled" : "damage.disabled");
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -63,7 +64,7 @@ public final class DamageMeter implements TabExecutor, Listener {
         if (attacker == null || !showing.contains(attacker.getUniqueId())) {
             return;
         }
-        attacker.sendActionBar(lang.component("damage.hit", Map.of(
+        ActionBars.send(plugin, attacker, lang.component("damage.hit", Map.of(
                 "target", targetName(event.getEntity()),
                 "damage", String.format(Locale.ROOT, "%.1f", event.getFinalDamage()))));
     }
@@ -88,12 +89,4 @@ public final class DamageMeter implements TabExecutor, Listener {
         return entity instanceof Player player ? player.getName() : entity.getName();
     }
 
-    @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 1 && sender.hasPermission("skills.admin")) {
-            String lower = args[0].toLowerCase(Locale.ROOT);
-            return List.of("on", "off").stream().filter(o -> o.startsWith(lower)).toList();
-        }
-        return List.of();
-    }
 }

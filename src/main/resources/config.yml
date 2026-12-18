@@ -1,10 +1,7 @@
 # UcucraftSkills configuration. Everything tunable lives here.
 
-# Prefix prepended to every plugin message. MiniMessage format.
-prefix: "<gradient:#7f5af0:#2cb67d>[Skills]</gradient> "
-
-# Active language file under lang/<locale>.yml
-locale: en
+# Language file under lang/<language>.yml (en or uk). It also holds the chat prefix.
+language: en
 
 storage:
   # Only "yaml" is implemented. Interface allows adding "sqlite"/"mysql" later.

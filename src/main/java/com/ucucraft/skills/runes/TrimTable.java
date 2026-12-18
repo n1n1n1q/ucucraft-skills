@@ -1,5 +1,6 @@
 package com.ucucraft.skills.runes;
 
+import com.ucucraft.skills.util.ActionBars;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import com.ucucraft.skills.config.ConfigManager;
@@ -80,9 +81,9 @@ public final class TrimTable implements Listener {
         if (!(event.getPlayer() instanceof Player player)) return;
         InventoryType type = event.getInventory().getType();
         if (type == InventoryType.ENCHANTING && gate.enchanter(player)) {
-            player.sendActionBar(lang.component("trim-table.hint"));
+            ActionBars.send(player, lang.component("trim-table.hint"));
         } else if (type == InventoryType.ANVIL && !gate.enchanter(player)) {
-            player.sendActionBar(lang.component("trim-table.anvil-hint"));
+            ActionBars.send(player, lang.component("trim-table.anvil-hint"));
         }
     }
 

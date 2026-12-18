@@ -22,8 +22,11 @@ import java.util.stream.Collectors;
 /** Single entry point for /skills. */
 public final class SkillsCommand implements TabExecutor {
 
+    static final String ADMIN = "ucucraft.skills.admin";
+
     private static final List<String> ROOT = List.of(
-            "help", "class", "stance", "minigame", "scroll", "set", "addxp", "reload");
+            "help", "class", "stance", "minigame", "scroll", "set", "addxp", "damage", "reload");
+    private static final List<String> ADMIN_ONLY = List.of("scroll", "set", "addxp", "damage", "reload");
 
     private final SkillsPlugin plugin;
     private final LangManager lang;
@@ -31,15 +34,18 @@ public final class SkillsCommand implements TabExecutor {
     private final SkillClassRegistry registry;
     private final ScrollItem scroll;
     private final MinigameManager minigames;
+    private final DamageMeter damage;
 
     public SkillsCommand(SkillsPlugin plugin, LangManager lang, ClassManager classManager,
-                         SkillClassRegistry registry, ScrollItem scroll, MinigameManager minigames) {
+                         SkillClassRegistry registry, ScrollItem scroll, MinigameManager minigames,
+                         DamageMeter damage) {
         this.plugin = plugin;
         this.lang = lang;
         this.classManager = classManager;
         this.registry = registry;
         this.scroll = scroll;
         this.minigames = minigames;
+        this.damage = damage;
     }
 
     @Override
@@ -60,6 +66,7 @@ public final class SkillsCommand implements TabExecutor {
             case "scroll" -> scrollCommand(sender, args);
             case "set" -> setCommand(sender, args);
             case "addxp" -> addXpCommand(sender, args);
+            case "damage" -> damage.toggle(sender, args.length >= 2 ? args[1] : null);
             case "reload" -> reloadCommand(sender);
             case "help" -> help(sender);
             default -> lang.send(sender, "general.unknown-command");
@@ -70,6 +77,10 @@ public final class SkillsCommand implements TabExecutor {
     private void help(CommandSender sender) {
         sender.sendMessage(lang.msg("help.header"));
         for (String entry : lang.list("help.entries")) {
+            sender.sendMessage(lang.parse(entry, Map.of()));
+        }
+        if (!sender.hasPermission(ADMIN)) return;
+        for (String entry : lang.list("help.admin-entries")) {
             sender.sendMessage(lang.parse(entry, Map.of()));
         }
     }
@@ -113,7 +124,7 @@ public final class SkillsCommand implements TabExecutor {
     }
 
     private void scrollCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("skills.admin")) {
+        if (!sender.hasPermission(ADMIN)) {
             lang.send(sender, "general.no-permission");
             return;
         }
@@ -133,7 +144,7 @@ public final class SkillsCommand implements TabExecutor {
     }
 
     private void setCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("skills.admin")) {
+        if (!sender.hasPermission(ADMIN)) {
             lang.send(sender, "general.no-permission");
             return;
         }
@@ -156,7 +167,7 @@ public final class SkillsCommand implements TabExecutor {
     }
 
     private void addXpCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("skills.admin")) {
+        if (!sender.hasPermission(ADMIN)) {
             lang.send(sender, "general.no-permission");
             return;
         }
@@ -181,7 +192,7 @@ public final class SkillsCommand implements TabExecutor {
     }
 
     private void reloadCommand(CommandSender sender) {
-        if (!sender.hasPermission("skills.admin")) {
+        if (!sender.hasPermission(ADMIN)) {
             lang.send(sender, "general.no-permission");
             return;
         }
@@ -196,7 +207,10 @@ public final class SkillsCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) {
-            return filter(ROOT, args[0]);
+            return filter(ROOT.stream().filter(s -> !ADMIN_ONLY.contains(s) || sender.hasPermission(ADMIN)).toList(), args[0]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("damage") && sender.hasPermission(ADMIN)) {
+            return filter(List.of("on", "off"), args[1]);
         }
         String sub = args[0].toLowerCase();
         if (args.length == 2) {

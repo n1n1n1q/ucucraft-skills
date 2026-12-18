@@ -20,12 +20,8 @@ public final class ConfigManager {
         plugin.reloadConfig();
     }
 
-    public String prefix() {
-        return raw().getString("prefix", "");
-    }
-
     public String locale() {
-        return raw().getString("locale", "en");
+        return raw().getString("language", raw().getString("locale", "en"));
     }
 
     public String storageType() {

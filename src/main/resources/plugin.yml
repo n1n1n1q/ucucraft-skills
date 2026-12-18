@@ -9,18 +9,14 @@ softdepend: [Countries, UcucraftItems]
 
 commands:
   skills:
-    description: Manage classes, scrolls and minigames.
-    usage: /skills help
-    aliases: [sk, class]
-  damage:
-    description: Toggle a readout of the damage each of your hits deals (admin).
-    usage: /damage [on|off]
-    permission: skills.admin
+    description: Your class, stances and minigames; admin tools for scrolls, levels and the damage readout.
+    usage: /skills <help|class|stance|minigame|scroll|set|addxp|damage|reload>
+    aliases: [sk]
 
 permissions:
-  skills.use:
-    description: Use basic player commands.
+  ucucraft.skills.use:
+    description: Player commands under /skills.
     default: true
-  skills.admin:
-    description: Grant classes, give scrolls, run admin commands.
+  ucucraft.skills.admin:
+    description: Give scrolls, set classes and XP, the damage readout and reload.
     default: op

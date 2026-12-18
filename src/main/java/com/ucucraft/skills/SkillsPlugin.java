@@ -162,12 +162,10 @@ public final class SkillsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new ScrollListener(scrollItem, classManager, classRegistry, lang), this);
 
-        Objects.requireNonNull(getCommand("skills")).setExecutor(new SkillsCommand(
-                this, lang, classManager, classRegistry, scrollItem, minigameManager));
-
-        DamageMeter damageMeter = new DamageMeter(lang);
+        DamageMeter damageMeter = new DamageMeter(this, lang);
         getServer().getPluginManager().registerEvents(damageMeter, this);
-        Objects.requireNonNull(getCommand("damage")).setExecutor(damageMeter);
+        Objects.requireNonNull(getCommand("skills")).setExecutor(new SkillsCommand(
+                this, lang, classManager, classRegistry, scrollItem, minigameManager, damageMeter));
     }
 
     @Override

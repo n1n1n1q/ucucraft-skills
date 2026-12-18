@@ -47,6 +47,12 @@ public final class LangManager {
         if (stream != null) {
             messages.setDefaults(YamlConfiguration.loadConfiguration(
                     new InputStreamReader(stream, StandardCharsets.UTF_8)));
+            messages.options().copyDefaults(true);
+            try {
+                messages.save(file);
+            } catch (java.io.IOException e) {
+                plugin.getLogger().warning("Could not update " + file + ": " + e.getMessage());
+            }
         }
     }
 
@@ -59,7 +65,7 @@ public final class LangManager {
 
     /** Message with the configured prefix, ready to send. */
     public Component msg(String key, Map<String, String> placeholders) {
-        return parse(config.prefix() + string(key), placeholders);
+        return parse(string("prefix") + string(key), placeholders);
     }
 
     public Component msg(String key) {

@@ -1,29 +1,32 @@
 # Українська локалізація. Формат MiniMessage. Плейсхолдери <name> надає код.
 
+prefix: "<dark_gray>[</dark_gray><blue>Навички</blue><dark_gray>]</dark_gray> "
+
 general:
   players-only: "<red>Цю команду можуть використовувати лише гравці."
   no-permission: "<red>У вас немає прав на цю дію."
   reloaded: "<green>Конфігурацію та мовні файли перезавантажено."
   unknown-command: "<red>Невідома команда. Використайте <yellow>/skills help</yellow>."
 
-# /damage — адмінський показ підсумкової шкоди кожного вашого удару.
+# /skills damage — адмінський показ підсумкової шкоди кожного вашого удару.
 damage:
-  on: "<green>Показ шкоди увімкнено."
-  off: "<gray>Показ шкоди вимкнено."
+  enabled: "<green>Показ шкоди увімкнено."
+  disabled: "<gray>Показ шкоди вимкнено."
   hit: "<gray>Удар по <white><target></white> — <red><damage></red>"
 
 help:
-  header: "<gray>--- <white>Класи</white> ---"
+  header: "<blue>Команди навичок"
   entries:
-    - "<yellow>/skills help</yellow> <gray>- показати цю довідку"
-    - "<yellow>/skills class</yellow> <gray>- показати клас, рівень і досвід"
-    - "<yellow>/skills stance [assault|guard]</yellow> <gray>- переглянути або змінити стійку воїна (рівень 3)"
-    - "<yellow>/skills class remove</yellow> <gray>- забути клас"
-    - "<yellow>/skills minigame <id></yellow> <gray>- зіграти в міні-гру"
-    - "<yellow>/skills scroll [class]</yellow> <gray>- отримати сувій класу (адмін)"
-    - "<yellow>/skills set <class> [player]</yellow> <gray>- призначити клас (адмін)"
-    - "<yellow>/skills addxp <amount> [player]</yellow> <gray>- видати досвід (адмін)"
-    - "<yellow>/skills reload</yellow> <gray>- перезавантажити конфіг і мову (адмін)"
+    - "<white>/skills class</white> <gray>· ваш клас, рівень і досвід"
+    - "<white>/skills class remove</white> <gray>· забути клас"
+    - "<white>/skills stance [assault|guard]</white> <gray>· переглянути або змінити стійку воїна (рівень 3)"
+    - "<white>/skills minigame <id></white> <gray>· зіграти в міні-гру"
+  admin-entries:
+    - "<white>/skills scroll [клас]</white> <gray>· отримати сувій класу"
+    - "<white>/skills set <клас> [гравець]</white> <gray>· призначити клас"
+    - "<white>/skills addxp <кількість> [гравець]</white> <gray>· видати досвід"
+    - "<white>/skills damage [on|off]</white> <gray>· показувати шкоду кожного вашого удару"
+    - "<white>/skills reload</white> <gray>· перезавантажити конфіг і мову"
 
 # Відображувані назви класів (для гравців, MiniMessage).
 class-names:
