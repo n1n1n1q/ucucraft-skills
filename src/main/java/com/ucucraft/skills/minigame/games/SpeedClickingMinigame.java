@@ -1,5 +1,6 @@
 package com.ucucraft.skills.minigame.games;
 
+import com.ucucraft.skills.util.ActionBars;
 import com.ucucraft.skills.minigame.Minigame;
 import com.ucucraft.skills.minigame.MinigameResult;
 import com.ucucraft.skills.minigame.MinigameSession;
@@ -41,7 +42,7 @@ public final class SpeedClickingMinigame implements Minigame {
     public void onClick(MinigameSession session) {
         int[] state = (int[]) session.state();
         state[0]++;
-        session.player().sendActionBar(session.manager().lang().component("minigame.clicking-progress",
+        ActionBars.send(session.player(), session.manager().lang().component("minigame.clicking-progress",
                 Map.of("clicks", String.valueOf(state[0]), "target", String.valueOf(state[1]))));
         if (state[0] >= state[1]) {
             session.finish(MinigameResult.win(state[0]));

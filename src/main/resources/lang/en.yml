@@ -1,30 +1,33 @@
 # English messages. Every user-facing string lives here. MiniMessage format.
 # Placeholders use <name> and are provided by the code.
 
+prefix: "<dark_gray>[</dark_gray><blue>Skills</blue><dark_gray>]</dark_gray> "
+
 general:
   players-only: "<red>This command can only be used by players."
   no-permission: "<red>You don't have permission to do that."
   reloaded: "<green>Configuration and language files reloaded."
   unknown-command: "<red>Unknown command. Use <yellow>/skills help</yellow>."
 
-# /damage — admin-only readout of the final damage each of your hits deals.
+# /skills damage — admin-only readout of the final damage each of your hits deals.
 damage:
-  on: "<green>Damage readout on."
-  off: "<gray>Damage readout off."
+  enabled: "<green>Damage readout on."
+  disabled: "<gray>Damage readout off."
   hit: "<gray>Hit <white><target></white> for <red><damage></red>"
 
 help:
-  header: "<gray>--- <white>Skills</white> ---"
+  header: "<blue>Skills commands"
   entries:
-    - "<yellow>/skills help</yellow> <gray>- show this help"
-    - "<yellow>/skills class</yellow> <gray>- show your class, level and XP"
-    - "<yellow>/skills stance [assault|guard]</yellow> <gray>- show or switch Warrior stance (level 3)"
-    - "<yellow>/skills class remove</yellow> <gray>- forget your class"
-    - "<yellow>/skills minigame <id></yellow> <gray>- play a minigame"
-    - "<yellow>/skills scroll [class]</yellow> <gray>- get a class scroll (admin)"
-    - "<yellow>/skills set <class> [player]</yellow> <gray>- assign a class (admin)"
-    - "<yellow>/skills addxp <amount> [player]</yellow> <gray>- grant XP (admin)"
-    - "<yellow>/skills reload</yellow> <gray>- reload config and language (admin)"
+    - "<white>/skills class</white> <gray>· your class, level and XP"
+    - "<white>/skills class remove</white> <gray>· forget your class"
+    - "<white>/skills stance [assault|guard]</white> <gray>· show or switch Warrior stance (level 3)"
+    - "<white>/skills minigame <id></white> <gray>· play a minigame"
+  admin-entries:
+    - "<white>/skills scroll [class]</white> <gray>· get a class scroll"
+    - "<white>/skills set <class> [player]</white> <gray>· assign a class"
+    - "<white>/skills addxp <amount> [player]</white> <gray>· grant XP"
+    - "<white>/skills damage [on|off]</white> <gray>· show the damage each of your hits deals"
+    - "<white>/skills reload</white> <gray>· reload config and language"
 
 # Display names for classes (user-facing, MiniMessage).
 class-names:

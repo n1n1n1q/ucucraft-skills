@@ -26,6 +26,13 @@ Both are optional; the plugin runs without them (declared as `softdepend` in `pl
 | 2 | A sneaking attack from behind deals 10% extra damage. |
 | 3 | Sneak and swap hands for a smoke screen with a 60-second cooldown. It provides two seconds of invisibility and a short burst of Speed I. |
 
+**Intrusion stealth (with Countries).** Stepping onto another country's land normally sends its
+citizens an anonymous "someone is intruding" alert. A Thief delays it by
+`thief.stealth.delay-seconds-per-level` (3) seconds per level, up to `max-delay-seconds` (60).
+From `silent-level` (5) entry sets off no alert at all; breaking, placing or opening something
+still does, and a breach charge always does. [`ThiefStealth`](../src/main/java/com/ucucraft/skills/thief/ThiefStealth.java)
+registers this with Countries' `IntrusionStealth` service, and stacks with the Shadows path's delay.
+
 Lockpicking and pickpocketing each have an opt-in `enabled` switch under `thief.lockpick` and `thief.pickpocket`. Enabling them adds container entry at level 1 and player inventory theft at level 3.
 
 ## Notes

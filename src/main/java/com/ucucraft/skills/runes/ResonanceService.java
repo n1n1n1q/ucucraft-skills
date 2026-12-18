@@ -1,5 +1,6 @@
 package com.ucucraft.skills.runes;
 
+import com.ucucraft.skills.util.ActionBars;
 import com.ucucraft.skills.classes.ClassManager;
 import com.ucucraft.skills.classes.impl.RunesmithClass;
 import com.ucucraft.skills.config.ConfigManager;
@@ -148,6 +149,6 @@ public final class ResonanceService implements Listener {
         var color = runes.colorOf(runes.material(item));
         player.getWorld().spawnParticle(Particle.DUST, loc, 12, 0.4, 0.4, 0.4,
                 new Particle.DustOptions(color, 1.2f));
-        player.sendActionBar(lang.component("runes.resonance-proc"));
+        ActionBars.send(player, lang.component("runes.resonance-proc"));
     }
 }

@@ -1,5 +1,6 @@
 package com.ucucraft.skills.minigame.games;
 
+import com.ucucraft.skills.util.ActionBars;
 import com.ucucraft.skills.minigame.Minigame;
 import com.ucucraft.skills.minigame.MinigameResult;
 import com.ucucraft.skills.minigame.MinigameSession;
@@ -110,7 +111,7 @@ public final class RhythmMinigame implements Minigame {
             }
         }
         bar.append("<dark_gray>]");
-        session.player().sendActionBar(session.manager().lang().parse(bar.toString(), Map.of()));
+        ActionBars.send(session.player(), session.manager().lang().parse(bar.toString(), Map.of()));
     }
 
     private void playFeedback(MinigameSession session, boolean hit) {

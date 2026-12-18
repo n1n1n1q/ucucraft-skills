@@ -1,5 +1,6 @@
 package com.ucucraft.skills.hunter;
 
+import com.ucucraft.skills.util.ActionBars;
 import com.ucucraft.skills.SkillsPlugin;
 import com.ucucraft.skills.classes.ClassManager;
 import com.ucucraft.skills.classes.impl.HunterClass;
@@ -83,16 +84,16 @@ public final class HunterSteadyAim implements Listener {
                 continue;
             }
             if (f.ready) {
-                player.sendActionBar(lang.component("hunter.steady-ready"));
+                ActionBars.send(player, lang.component("hunter.steady-ready"));
                 continue;
             }
             f.charge += INTERVAL;
             if (f.charge >= needed) {
                 f.ready = true;
                 playSound(player, config.raw().getString("hunter.steady-aim.ready-sound", ""));
-                player.sendActionBar(lang.component("hunter.steady-ready"));
+                ActionBars.send(player, lang.component("hunter.steady-ready"));
             } else {
-                player.sendActionBar(lang.component("hunter.steady-charging",
+                ActionBars.send(player, lang.component("hunter.steady-charging",
                         Map.of("bar", progressBar(f.charge, needed))));
             }
         }
@@ -111,7 +112,7 @@ public final class HunterSteadyAim implements Listener {
             return;
         }
         arrow.getPersistentDataContainer().set(steadyKey, PersistentDataType.BYTE, (byte) 1);
-        player.sendActionBar(lang.component("hunter.steady-fired"));
+        ActionBars.send(player, lang.component("hunter.steady-fired"));
     }
 
     @EventHandler(ignoreCancelled = true)

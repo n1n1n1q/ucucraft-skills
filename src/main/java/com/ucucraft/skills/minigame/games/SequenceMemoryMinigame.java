@@ -1,5 +1,6 @@
 package com.ucucraft.skills.minigame.games;
 
+import com.ucucraft.skills.util.ActionBars;
 import com.ucucraft.skills.minigame.Minigame;
 import com.ucucraft.skills.minigame.MinigameResult;
 import com.ucucraft.skills.minigame.MinigameSession;
@@ -37,7 +38,7 @@ public final class SequenceMemoryMinigame implements Minigame {
         state.showMs = cfg != null ? cfg.getLong("show-ms", 600) : 600;
         session.state(state);
 
-        session.player().sendActionBar(session.manager().lang().component("minigame.sequence-prompt"));
+        ActionBars.send(session.player(), session.manager().lang().component("minigame.sequence-prompt"));
         nextRound(session);
     }
 
@@ -51,7 +52,7 @@ public final class SequenceMemoryMinigame implements Minigame {
                 Map.of("sequence", state.expected));
         session.player().showTitle(Title.title(sequence, Component.empty(), Title.Times.times(
                 Duration.ofMillis(100), Duration.ofMillis(state.showMs), Duration.ofMillis(200))));
-        session.player().sendActionBar(session.manager().lang().component("minigame.sequence-your-turn"));
+        ActionBars.send(session.player(), session.manager().lang().component("minigame.sequence-your-turn"));
     }
 
     @Override
@@ -59,7 +60,7 @@ public final class SequenceMemoryMinigame implements Minigame {
         State state = (State) session.state();
         String normalized = message.trim().replaceAll("\\s+", " ");
         if (!normalized.equals(state.expected)) {
-            session.player().sendActionBar(session.manager().lang().component("minigame.sequence-wrong"));
+            ActionBars.send(session.player(), session.manager().lang().component("minigame.sequence-wrong"));
             session.finish(MinigameResult.lose(state.length - 1));
             return;
         }
