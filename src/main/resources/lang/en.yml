@@ -169,6 +169,9 @@ runes:
   read-header: "<gradient:#8e6bd6:#43c6e0>-- Rune --</gradient>"
   read-line: "<yellow><rune></yellow> <gray>level <yellow><roman></yellow> <gray>| modifier <yellow><modifier></yellow> <gray>| upgrades <yellow><upgrades></yellow>/<max> <gray>| rerolls <yellow><rerolls></yellow>"
   read-cursed: "<dark_red>Cursed — needs a level 3 runesmith to strip."
+  shimmer-reclaimed: "<light_purple>The shimmer gives back <yellow><count></yellow> <light_purple>of <yellow><total></yellow> <light_purple>templates. They come back as copies that can't be duplicated."
+  shimmer-lost: "<gray>The shimmer washes away all <yellow><total></yellow> <gray>templates."
+  shimmer-template-name: "<white><pattern> Template"
   resonance-proc: "<gradient:#8e6bd6:#43c6e0>Resonance!</gradient>"
   # Lore line shown on runed gear. <name> = pattern name, <roman> = enchant level.
   rune-lore: "<light_purple><name> <dark_gray><roman>"

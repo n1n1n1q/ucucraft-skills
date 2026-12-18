@@ -115,6 +115,23 @@ public final class RuneRegistry {
         return rune == null ? null : rune.enchantment();
     }
 
+    /** The template the trim table takes for this enchantment: its paper pattern, else its vanilla pattern. */
+    String tableTemplateFor(Enchantment enchantment) {
+        for (var entry : tablePatterns.entrySet()) {
+            if (entry.getValue().equals(enchantment)) return entry.getKey();
+        }
+        Rune rune = byEnchantment(enchantment);
+        return rune == null ? null : rune.id();
+    }
+
+    static boolean isPaperPattern(String id) {
+        return org.bukkit.Material.matchMaterial(id.toUpperCase(Locale.ROOT) + TEMPLATE_SUFFIX) == null;
+    }
+
+    static NamespacedKey tablePatternKey() {
+        return TABLE_PATTERN;
+    }
+
     public Rune get(String id) {
         return id == null ? null : byId.get(id.toLowerCase(Locale.ROOT));
     }

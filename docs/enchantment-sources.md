@@ -1,6 +1,6 @@
 # Enchantments as templates
 
-Every vanilla enchantment except the two curses has one Runesmith template. A template is either a vanilla armor trim template, which works at the trim table and for carving, or a glinting paper pattern tagged `ucucraftskills:trim_pattern`, which works at the trim table only. The map has no vanilla structures, so the sources below are the only way to get templates.
+Every vanilla enchantment except the two curses has one Runesmith template. A template is either a vanilla armor trim template, which works at the trim table and for carving, or a glinting paper pattern tagged `ucucraftskills:trim_pattern`, which works at the trim table only. The map has no vanilla structures, so the sources below are the only way to get templates. Shimmer gives some spent templates back as copies that can't be duplicated ([reclaim rules](runesmith.md#shimmer-reclaims-templates)), but it never creates one.
 
 ## Levels and compatibility
 

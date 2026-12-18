@@ -63,6 +63,35 @@ Every proc still plays its sound and a trim-coloured particle even for runes out
 passive is never silently inert — it just doesn't mechanically double-dip for enchant families Bukkit
 gives no pre-effect hook for.
 
+## Shimmer reclaims templates
+
+UcucraftItems' shimmer takes thrown gear apart. Skills hears it (`ShimmerDissolveEvent`) and gives back
+some of the templates the item consumed:
+
+| Spent on the item | Rolls |
+|---|---|
+| Carved rune | 1, plus 1 per upgrade |
+| Trim-table levels | 1 per template the table consumed for that enchantment |
+| Cosmetic trim (no rune) | 1 |
+| Rune-curse on the item | none: the curse eats them all |
+
+Each roll succeeds at `runes.shimmer.template-chance` (40%), plus
+`runesmith-bonus-per-level` (5%) per Runesmith level of the player who threw the item, capped at
+`max-chance` (60%). Wear then scales half the chance (`durability-weight` 0.5), so a worn-out item
+rolls at half odds. Materials, XP and lapis levels never come back.
+
+Each template that comes back is flagged as a copy, the same flag duplication sets, so it can't be
+duplicated. Shimmer can't reset a duplication budget. The table counts the templates it consumes on
+the item (`table_spent`), so an ordinary level I from lapis never earns a roll. Gear trimmed before
+the count existed rolls once per earned level, minus one.
+
+Balance: at 40% a template lasts 1.67 uses on average, at a level-4 Runesmith's 60% 2.5 uses. A
+template stays scarce and keeps its trade value. Recycling never pays for itself: the item comes apart
+at its durability, the material and XP are gone, and the copy can't be duplicated.
+
+Anything shimmer leaves whole (gear without a recipe) loses its rune and table records along with its
+enchantments, and keeps a rune-curse.
+
 ## Notes
 
 - The ordinary cap applies to table rolls, anvils, villager offers, loot, fishing, mob drops and grindstone results. Existing ordinary gear and books are capped on login and when they enter a player's inventory. An item's recorded trim and carved rune levels survive transfer. [EnchantmentGate](../src/main/java/com/ucucraft/skills/runes/EnchantmentGate.java)

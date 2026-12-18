@@ -260,9 +260,30 @@ public final class EnchantmentGate implements Listener {
                 + "/" + enchant.getKey().getKey());
     }
 
+    private NamespacedKey spentKey(Enchantment enchant) {
+        return new NamespacedKey("ucucraftskills", "table_spent/" + enchant.getKey().getNamespace()
+                + "/" + enchant.getKey().getKey());
+    }
+
+    /** Records a trim-table level and counts the template it consumed. */
     void recordTrim(ItemStack item, Enchantment enchant, int level) {
-        item.editMeta(meta -> meta.getPersistentDataContainer().set(trimKey(enchant),
-                PersistentDataType.INTEGER, level));
+        item.editMeta(meta -> {
+            var pdc = meta.getPersistentDataContainer();
+            pdc.set(trimKey(enchant), PersistentDataType.INTEGER, level);
+            pdc.set(spentKey(enchant), PersistentDataType.INTEGER,
+                    pdc.getOrDefault(spentKey(enchant), PersistentDataType.INTEGER, 0) + 1);
+        });
+    }
+
+    /**
+     * Templates the trim table consumed for this enchantment on this item, never more than its
+     * earned levels. Items trimmed before the count existed get one less than earned, since an
+     * ordinary level I may have come from the lapis table.
+     */
+    int tableTemplatesSpent(ItemStack item, Enchantment enchant) {
+        int earned = earned(item, enchant);
+        Integer counted = item.getPersistentDataContainer().get(spentKey(enchant), PersistentDataType.INTEGER);
+        return counted == null ? Math.max(0, earned - 1) : Math.min(counted, earned);
     }
 
     private int earned(ItemStack input, Enchantment enchant) {
@@ -270,6 +291,13 @@ public final class EnchantmentGate implements Listener {
         int stamp = input.getPersistentDataContainer().getOrDefault(trimKey(enchant),
                 PersistentDataType.INTEGER, 0);
         return Math.min(trimCap(enchant), Math.min(stamp, input.getEnchantmentLevel(enchant)));
+    }
+
+    void clearTrims(ItemStack item) {
+        item.editMeta(meta -> meta.getPersistentDataContainer().getKeys().stream()
+                .filter(key -> key.getNamespace().equals("ucucraftskills")
+                        && (key.getKey().startsWith("table_trim/") || key.getKey().startsWith("table_spent/")))
+                .toList().forEach(meta.getPersistentDataContainer()::remove));
     }
 
     private boolean enabled() {

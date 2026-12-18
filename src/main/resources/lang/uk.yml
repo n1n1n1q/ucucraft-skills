@@ -167,6 +167,9 @@ runes:
   read-header: "<gradient:#8e6bd6:#43c6e0>-- Руна --</gradient>"
   read-line: "<yellow><rune></yellow> <gray>рівень <yellow><roman></yellow> <gray>| модифікатор <yellow><modifier></yellow> <gray>| покращень <yellow><upgrades></yellow>/<max> <gray>| перековок <yellow><rerolls></yellow>"
   read-cursed: "<dark_red>Проклято — потрібен рунар 3 рівня, щоб зняти."
+  shimmer-reclaimed: "<light_purple>Мерехтіння повертає <yellow><count></yellow> <light_purple>з <yellow><total></yellow> <light_purple>шаблонів. Вони повертаються копіями, які не можна продублювати."
+  shimmer-lost: "<gray>Мерехтіння змиває всі <yellow><total></yellow> <gray>шаблонів."
+  shimmer-template-name: "<white>Шаблон <pattern>"
   resonance-proc: "<gradient:#8e6bd6:#43c6e0>Резонанс!</gradient>"
   # Рядок опису на предметі з руною. <name> = назва візерунка, <roman> = рівень чару.
   rune-lore: "<light_purple><name> <dark_gray><roman>"

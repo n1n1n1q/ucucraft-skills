@@ -404,6 +404,14 @@ public final class RunesmithManager implements Listener {
                 ? pdc.get(copiesRemainingKey, PersistentDataType.INTEGER) : null;
     }
 
+    /** Flags a template as a copy so it can never be duplicated. */
+    void markCopy(ItemStack template) {
+        template.editMeta(meta -> {
+            meta.getPersistentDataContainer().remove(copiesRemainingKey);
+            meta.getPersistentDataContainer().set(copyFlagKey, PersistentDataType.BYTE, (byte) 1);
+        });
+    }
+
     private boolean isCopy(ItemStack item) {
         return item != null && item.hasItemMeta()
                 && item.getItemMeta().getPersistentDataContainer().has(copyFlagKey, PersistentDataType.BYTE);

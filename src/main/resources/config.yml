@@ -335,6 +335,19 @@ runes:
       3: 3
       4: 2
       5: 1
+  # Shimmer (UcucraftItems) takes enchanted gear apart and gives some templates back: one roll per
+  # carve and upgrade, per trim-table level and per cosmetic trim. Materials, XP and lapis levels
+  # never come back, a rune-curse eats every template, and each template returned is a copy that
+  # can't be duplicated. Chance = (template-chance + runesmith-bonus-per-level x the thrower's
+  # Runesmith level) x (1 - durability-weight + durability-weight x remaining durability), capped
+  # at max-chance. Defaults: 40% for anyone, 60% for a level-4 Runesmith; a worn-out item halves it.
+  # At 40% a template lasts 1.67 uses on average, at 60% 2.5: worth recycling, never a source.
+  shimmer:
+    enabled: true
+    template-chance: 0.40
+    runesmith-bonus-per-level: 0.05
+    durability-weight: 0.5
+    max-chance: 0.60
   # Level 3: re-carve the same pattern with a better material, keeping the rune.
   max-upgrades: 3
   upgrade:

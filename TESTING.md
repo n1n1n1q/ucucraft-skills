@@ -38,6 +38,8 @@ No known bugs.
 - [ ] Ordinary enchanting gives at most level I through every path (table, anvil, villagers, loot, fishing)
 - [ ] Trim table upgrades and carved runes go past the gate, as in [docs/runesmith.md](docs/runesmith.md)
 - [ ] `enchanting.enabled` and `runes.enabled` work independently
+- [ ] Shimmer (with UcucraftItems) gives back templates as in [docs/runesmith.md](docs/runesmith.md#shimmer-reclaims-templates): one roll per carve, upgrade and table template; none from a rune-cursed item; the thrower sees how many came back
+- [ ] A reclaimed template is refused by duplication; lapis Unbreaking I plus one table level gives one roll, not two
 
 ### Minigames · #6
 
