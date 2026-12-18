@@ -82,3 +82,5 @@ can read to add a visual cue a non-hearing player compensates through their clas
 - SQLite/MySQL storage, GUI class-selection menu.
 - `plugin.yml` still uses the classic command block; migrating to `paper-plugin.yml` + Brigadier
   is optional and can come later.
+
+- Known bugs and what is still to test live in [TESTING.md](TESTING.md), one GitHub issue per entry. Add an entry when you find a bug or leave something untested, then run `scripts/sync_issues.py` from ucucraft/.github to open its issue.
