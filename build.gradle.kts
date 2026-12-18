@@ -7,7 +7,7 @@ val paperApiVersion = "26.4.build.61-alpha"
 val javaVersion = 25
 
 group = "com.ucucraft"
-version = "0.9.0"
+version = "0.10.0"
 
 repositories {
     mavenCentral()

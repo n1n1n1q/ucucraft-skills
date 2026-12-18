@@ -3,6 +3,7 @@ package com.ucucraft.skills.runes;
 import com.ucucraft.skills.config.ConfigManager;
 import com.ucucraft.skills.minigame.MinigameResult;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,9 +33,14 @@ public final class RuneRoller {
         return config.raw().getInt("runes.materials." + material.key().value(), 0);
     }
 
-    /** The enchantment level a given material tier grants on a full success. */
-    public int tierLevel(int tier) {
-        return config.raw().getInt("runes.tier-levels." + tier, tier);
+    /** The level a material tier grants for this enchantment on a full success, never above vanilla max. */
+    public int carveLevel(int tier, Enchantment enchantment) {
+        int max = enchantment.getMaxLevel();
+        String below = "runes.levels-below-max." + tier;
+        int level = config.raw().contains(below)
+                ? max - config.raw().getInt(below)
+                : config.raw().getInt("runes.tier-levels." + tier, tier);
+        return Math.clamp(level, 1, max);
     }
 
     /** The most times a template duplicated with this material tier may itself be duplicated. */

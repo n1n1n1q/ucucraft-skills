@@ -72,6 +72,7 @@ can read to add a visual cue a non-hearing player compensates through their clas
 - Thief class (lockpicking, backstab, pickpocket, smoke; Countries/items soft-deps) → `docs/thief.md`
 - Warrior melee perks → `docs/warrior.md`
 - Runesmith class (enchant carving via armor trims, the six-path enchant cap) → `docs/runesmith.md`
+- Which template grants which enchantment, and where each drops → `docs/enchantment-sources.md`
 - Weapon/tool/armor modifiers (data-driven) → `docs/modifiers.md`
 
 ## Deliberately not done yet (next milestones)

@@ -212,7 +212,35 @@ warrior:
 # See EnchantmentGate and docs/runesmith.md.
 enchanting:
   enabled: true
-  table-patterns: { salvager: "minecraft:looting" }  # Custom tagged paper templates.
+  # Glinting paper templates tagged ucucraftskills:trim_pattern, for the trim table only. They cover
+  # every enchantment whose vanilla maximum is III or lower, so the table alone reaches vanilla max.
+  # Enchantments that go to IV/V, plus the rune-only ones, use the 18 vanilla patterns in runes/.
+  # Where each one drops: docs/enchantment-sources.md.
+  table-patterns:
+    anchor: "minecraft:unbreaking"
+    bramble: "minecraft:thorns"
+    gill: "minecraft:respiration"
+    diver: "minecraft:aqua_affinity"
+    current: "minecraft:depth_strider"
+    rime: "minecraft:frost_walker"
+    wisp: "minecraft:soul_speed"
+    shade: "minecraft:swift_sneak"
+    ram: "minecraft:knockback"
+    scythe: "minecraft:sweeping_edge"
+    salvager: "minecraft:looting"
+    lancer: "minecraft:lunge"
+    gust: "minecraft:wind_burst"
+    prospector: "minecraft:fortune"
+    recoil: "minecraft:punch"
+    ember: "minecraft:flame"
+    volley: "minecraft:multishot"
+    latch: "minecraft:quick_charge"
+    undertow: "minecraft:riptide"
+    tether: "minecraft:loyalty"
+    tempest: "minecraft:channeling"
+    angler: "minecraft:lure"
+    mariner: "minecraft:luck_of_the_sea"
+    fortune: "minecraft:luck_of_the_sea"   # old name of mariner; keeps earlier drops working
   trim-max-level: 3   # Runesmith trim table, also limited by vanilla max and individual overrides.
   trim-level-cost: 2  # XP levels per resulting enchantment level.
   default-max-level: 1
@@ -246,13 +274,25 @@ runes:
     quartz: 4
     diamond: 5
     netherite: 5
-  # Material tier -> the enchantment level a successful carve grants.
-  tier-levels:
-    1: 3
-    2: 3
-    3: 4
-    4: 4
-    5: 5
+  # Material tier -> how many levels below the enchantment's vanilla maximum a successful carve
+  # lands (never below I). Sharpness (max V) carves III/III/IV/IV/V, Protection (IV) II/II/III/III/IV,
+  # Lure (III) I/I/II/II/III. A carve never passes the vanilla maximum, must suit the item and must
+  # not conflict with its other enchantments, exactly like vanilla.
+  levels-below-max:
+    1: 2
+    2: 2
+    3: 1
+    4: 1
+    5: 0
+  # Patterns remapped in 0.10.0. Items carved before then keep the enchantment they were carved
+  # with; newer carvings record their enchantment on the item.
+  legacy-enchantments:
+    tide: depth_strider
+    ward: thorns
+    coast: respiration
+    shaper: fortune
+    flow: riptide
+    wayfinder: loyalty
   minigame:
     # Registered minigame id run on every carve (the sequence-memory game).
     id: sequence

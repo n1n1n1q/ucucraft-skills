@@ -302,12 +302,10 @@ public final class EnchantmentGate implements Listener {
         if (item == null || !runes.hasRune(item) || isBanned(enchantment)) {
             return null;
         }
-        Rune rune = registry.byEnchantment(enchantment);
-        String pattern = runes.patternId(item);
-        if (rune == null || pattern == null || !rune.id().equalsIgnoreCase(pattern)) {
+        if (!enchantment.equals(registry.enchantmentOf(item, runes))) {
             return null;
         }
-        return runes.level(item);
+        return Math.min(runes.level(item), enchantment.getMaxLevel());
     }
 
     /** Keeps specialist levels recorded on the item when it passes between players or inventories. */

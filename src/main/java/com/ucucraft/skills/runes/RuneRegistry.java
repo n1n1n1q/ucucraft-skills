@@ -124,6 +124,23 @@ public final class RuneRegistry {
         return enchantment == null ? null : byEnchantment.get(enchantment);
     }
 
+    /**
+     * The enchantment a runed item actually carries: the one recorded at carving, else the
+     * {@code runes.legacy-enchantments} entry for its pattern, else the pattern's current rune.
+     */
+    public Enchantment enchantmentOf(ItemStack item, RuneService runes) {
+        Enchantment recorded = runes.recordedEnchantment(item);
+        if (recorded != null) return recorded;
+        String pattern = runes.patternId(item);
+        if (pattern == null) return null;
+        String legacy = plugin.getConfig().getString("runes.legacy-enchantments." + pattern.toLowerCase(Locale.ROOT));
+        NamespacedKey key = legacy == null ? null : NamespacedKey.fromString(legacy.toLowerCase(Locale.ROOT));
+        Enchantment old = key == null ? null : Registry.ENCHANTMENT.get(key);
+        if (old != null) return old;
+        Rune rune = get(pattern);
+        return rune == null ? null : rune.enchantment();
+    }
+
     public List<Rune> all() {
         return List.copyOf(byId.values());
     }

@@ -49,6 +49,7 @@ public final class RuneService {
     private final NamespacedKey levelKey;
     private final NamespacedKey upgradesKey;
     private final NamespacedKey cursedKey;
+    private final NamespacedKey enchantKey;
 
     public RuneService(Plugin plugin, LangManager lang) {
         this.lang = lang;
@@ -57,13 +58,15 @@ public final class RuneService {
         this.levelKey = new NamespacedKey(plugin, "rune_level");
         this.upgradesKey = new NamespacedKey(plugin, "rune_upgrades");
         this.cursedKey = new NamespacedKey(plugin, "rune_cursed");
+        this.enchantKey = new NamespacedKey(plugin, "rune_enchantment");
     }
 
     /** Applies (or replaces) a rune on the item: PDC, trim (armor only) and enchant, plus lore. */
-    public void apply(ItemStack item, Rune rune, TrimMaterial material, int level, boolean armor) {
+    public void apply(ItemStack item, Rune rune, Enchantment enchantment, TrimMaterial material, int level, boolean armor) {
         ItemMeta meta = item.getItemMeta();
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(patternKey, PersistentDataType.STRING, rune.id());
+        pdc.set(enchantKey, PersistentDataType.STRING, enchantment.getKey().toString());
         pdc.set(materialKey, PersistentDataType.STRING, material.key().value());
         pdc.set(levelKey, PersistentDataType.INTEGER, level);
         pdc.remove(cursedKey);
@@ -71,7 +74,7 @@ public final class RuneService {
         if (armor && meta instanceof ArmorMeta armorMeta) {
             armorMeta.setTrim(new ArmorTrim(material, rune.pattern()));
         }
-        meta.addEnchant(rune.enchantment(), level, true);
+        meta.addEnchant(enchantment, Math.max(level, meta.getEnchantLevel(enchantment)), true);
 
         Component name = lang.parse(lang.plain("runes.pattern-names." + rune.id()), Map.of())
                 .decoration(TextDecoration.ITALIC, false);
@@ -109,6 +112,7 @@ public final class RuneService {
         pdc.remove(materialKey);
         pdc.remove(levelKey);
         pdc.remove(upgradesKey);
+        pdc.remove(enchantKey);
         meta.removeEnchant(enchantment);
         if (meta instanceof ArmorMeta armorMeta && armorMeta.hasTrim()) {
             armorMeta.setTrim(null);
@@ -124,6 +128,13 @@ public final class RuneService {
 
     public String patternId(ItemStack item) {
         return read(item, patternKey, PersistentDataType.STRING);
+    }
+
+    /** The enchantment recorded when the rune was carved, or null on items carved before 0.10.0. */
+    public Enchantment recordedEnchantment(ItemStack item) {
+        String key = read(item, enchantKey, PersistentDataType.STRING);
+        NamespacedKey parsed = key == null ? null : NamespacedKey.fromString(key);
+        return parsed == null ? null : org.bukkit.Registry.ENCHANTMENT.get(parsed);
     }
 
     public TrimMaterial material(ItemStack item) {

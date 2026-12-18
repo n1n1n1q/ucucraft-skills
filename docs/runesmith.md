@@ -1,10 +1,12 @@
 # Runesmith (РУНАР)
 
-The ordinary table can give several compatible enchantments on one item. Each tops out at level I, including for Runesmiths and operators. Mending, Silk Touch and Infinity are rune-only. Runesmiths carve enchantments at levels III, III, IV, IV and V for the five material tiers, including levels above the vanilla limit. A partial success grants one level less. Anyone can use finished runed gear.
+The ordinary table can give several compatible enchantments on one item. Each tops out at level I, including for Runesmiths and operators. Mending, Silk Touch and Infinity are rune-only. Runesmiths carve an enchantment 2, 2, 1, 1 or 0 levels below its vanilla maximum for the five material tiers (`runes.levels-below-max`): Sharpness III/III/IV/IV/V, Protection II/II/III/III/IV. A partial success grants one level less. No path passes the vanilla maximum, and every path follows vanilla compatibility: the enchantment must suit the item and must not conflict with the enchantments already on it. Anyone can use finished runed gear.
+
+Every vanilla enchantment except the curses has a template. Enchantments that go to IV or V, plus the three rune-only ones, use the 18 vanilla trim patterns so they can be carved. The rest use paper patterns at the trim table. [Every template and where it drops](enchantment-sources.md)
 
 `enchanting.enabled` controls the ordinary enchantment gate. `enchanting.overrides` sets individual caps and `enchanting.banned` also limits carving and transfer. Everyone can still apply a purely cosmetic armor trim using a normal result-slot click.
 
-A Runesmith of any level can use trim templates at an enchanting table for compatible enchantments up to III, subject to individual overrides. A plain sword can combine Spire (Sharpness) and Wild (Fire Aspect). [Controls and costs](../../ucucraft-map/PROGRESSION.md#building-a-sword-with-trims)
+A Runesmith of any level can use trim templates at an enchanting table for compatible enchantments up to III or the vanilla maximum, whichever is lower, subject to individual overrides. A plain sword can combine Spire (Sharpness) and Wild (Fire Aspect). [Controls and costs](../../ucucraft-map/PROGRESSION.md#building-a-sword-with-trims)
 
 ## Carving
 
@@ -17,6 +19,12 @@ game) — the runesmith's forge:
 - **win the minigame** → rolls `runes.levels.<class level>` (`base-chance + hit-bonus * hitRatio`,
   same shape as `smithing.levels`): success grants the material's full level, a miss on that roll
   still succeeds but **one level lower** (a partial)
+
+Before anything is consumed, the carve is refused if vanilla would refuse the enchantment: wrong item
+type, or a conflict with an enchantment already on the item (Sharpness with Smite, Protection with
+Fire Protection, Silk Touch with Fortune, Mending with Infinity, Riptide with Loyalty, and so on).
+Transfer checks the target the same way. A carve never lowers an enchantment level the item already
+has.
 
 A normal click applies a cosmetic trim, including for runesmiths.
 
@@ -63,10 +71,12 @@ gives no pre-effect hook for.
   [`RuneService`](../src/main/java/com/ucucraft/skills/runes/RuneService.java).
 - Every rune maps to a **vanilla** enchantment — no custom registrations, so nothing else on the
   server needs to know runes exist.
+- A carving records its enchantment on the item (`rune_enchantment`). Remapping a pattern changes
+  future carvings only. Items carved before 0.10 resolve through `runes.legacy-enchantments`.
 - Accessibility: the carve minigame is visual, so it needs no compensation; the resonance proc has a
   sound, so `classes.runesmith.visual-cue-level` must stay > 0 (see [CLAUDE.md](../CLAUDE.md)).
 
 ## Reload
 
-`/skills reload` re-reads config, language and `runes/`; the gate and rune definitions update live,
-and carved items re-render from the new definitions the next time they're touched.
+`/skills reload` re-reads config, language and `runes/`; the gate and rune definitions update live.
+Already carved items keep the enchantment they were carved with.

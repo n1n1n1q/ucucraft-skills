@@ -153,11 +153,18 @@ public final class RunesmithManager implements Listener {
                     "rune", patternName(rune), "level", String.valueOf(rune.minClassLevel())));
             return;
         }
+        if (refusedByVanilla(player, base, rune.enchantment())) {
+            return;
+        }
         boolean upgrade = false;
         if (runes.hasRune(base)) {
             String existingId = runes.patternId(base);
             if (!rune.id().equalsIgnoreCase(existingId)) {
                 lang.send(player, "runes.carve-one-per-item", Map.of("rune", patternName(existingId)));
+                return;
+            }
+            if (!rune.enchantment().equals(registry.enchantmentOf(base, runes))) {
+                lang.send(player, "runes.carve-remapped", Map.of("rune", patternName(rune)));
                 return;
             }
             int upgradeMin = config.raw().getInt("runes.upgrade.min-level", 3);
@@ -208,8 +215,8 @@ public final class RunesmithManager implements Listener {
         RuneRoller.Outcome outcome = roller.roll(classLevel, result, maxScore);
         switch (outcome) {
             case WIN -> {
-                int grantedLevel = roller.tierLevel(tier);
-                runes.apply(item, rune, material, grantedLevel, armor);
+                int grantedLevel = roller.carveLevel(tier, rune.enchantment());
+                runes.apply(item, rune, rune.enchantment(), material, grantedLevel, armor);
                 if (upgrade) {
                     runes.incrementUpgrade(item);
                 }
@@ -217,8 +224,8 @@ public final class RunesmithManager implements Listener {
                         "rune", patternName(rune), "roman", RuneService.roman(grantedLevel)));
             }
             case PARTIAL -> {
-                int grantedLevel = Math.max(1, roller.tierLevel(tier) - 1);
-                runes.apply(item, rune, material, grantedLevel, armor);
+                int grantedLevel = Math.max(1, roller.carveLevel(tier, rune.enchantment()) - 1);
+                runes.apply(item, rune, rune.enchantment(), material, grantedLevel, armor);
                 if (upgrade) {
                     runes.incrementUpgrade(item);
                 }
@@ -435,7 +442,8 @@ public final class RunesmithManager implements Listener {
             lang.send(player, "runes.transfer-target-invalid");
             return;
         }
-        if (gate.isBanned(rune.enchantment())) {
+        Enchantment enchantment = registry.enchantmentOf(source, runes);
+        if (gate.isBanned(enchantment)) {
             lang.send(player, "runes.carve-banned", Map.of("rune", patternName(rune)));
             return;
         }
@@ -443,11 +451,14 @@ public final class RunesmithManager implements Listener {
             lang.send(player, "runes.transfer-target-invalid");
             return;
         }
+        if (refusedByVanilla(player, target, enchantment)) {
+            return;
+        }
         TrimMaterial material = runes.material(source);
-        int grantedLevel = runes.level(source);
-        runes.clearRune(source, rune.enchantment());
+        int grantedLevel = Math.min(runes.level(source), enchantment.getMaxLevel());
+        runes.clearRune(source, enchantment);
         player.getInventory().setItemInMainHand(source);
-        runes.apply(target, rune, material, grantedLevel, targetArmor);
+        runes.apply(target, rune, enchantment, material, grantedLevel, targetArmor);
         player.getInventory().setItemInOffHand(target);
         lang.send(player, "runes.transfer-done");
     }
@@ -462,6 +473,27 @@ public final class RunesmithManager implements Listener {
         PlayerProfile profile = classManager.profile(player);
         return profile.hasClass() && RunesmithClass.ID.equalsIgnoreCase(profile.classId())
                 ? profile.level() : 0;
+    }
+
+    /** Vanilla's own rules: the enchantment must suit the item and not conflict with what it has. */
+    private boolean refusedByVanilla(Player player, ItemStack item, Enchantment enchantment) {
+        if (!enchantment.canEnchantItem(item)) {
+            lang.send(player, "runes.carve-incompatible", Map.of("enchantment", enchantName(enchantment)));
+            return true;
+        }
+        for (Enchantment existing : item.getEnchantments().keySet()) {
+            if (!existing.equals(enchantment) && enchantment.conflictsWith(existing)) {
+                lang.send(player, "runes.carve-conflict", Map.of(
+                        "enchantment", enchantName(enchantment), "existing", enchantName(existing)));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String enchantName(Enchantment enchantment) {
+        String id = enchantment.getKey().getKey().replace('_', ' ');
+        return Character.toUpperCase(id.charAt(0)) + id.substring(1);
     }
 
     private Rune patternRune(ItemStack template) {

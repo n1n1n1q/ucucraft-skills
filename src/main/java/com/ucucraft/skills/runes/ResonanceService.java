@@ -52,12 +52,12 @@ public final class ResonanceService implements Listener {
             return;
         }
         ItemStack tool = player.getInventory().getItemInMainHand();
-        Rune rune = runeOf(tool);
+        Enchantment rune = runeOf(tool);
         if (rune == null || !roll()) {
             return;
         }
         proc(player, tool);
-        if (rune.enchantment() != Enchantment.FORTUNE) {
+        if (rune != Enchantment.FORTUNE) {
             return;
         }
         Block block = event.getBlock();
@@ -75,22 +75,22 @@ public final class ResonanceService implements Listener {
     public void onDamage(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player attacker && eligible(attacker)) {
             ItemStack weapon = attacker.getInventory().getItemInMainHand();
-            Rune rune = runeOf(weapon);
+            Enchantment rune = runeOf(weapon);
             if (rune != null && roll()) {
                 proc(attacker, weapon);
-                if (isSharpnessFamily(rune.enchantment())) {
+                if (isSharpnessFamily(rune)) {
                     event.setDamage(event.getDamage() + 0.5);
                 }
             }
         }
         if (event.getEntity() instanceof Player victim && eligible(victim)) {
             for (ItemStack piece : victim.getInventory().getArmorContents()) {
-                Rune rune = runeOf(piece);
+                Enchantment rune = runeOf(piece);
                 if (rune == null || !roll()) {
                     continue;
                 }
                 proc(victim, piece);
-                if (rune.enchantment() == Enchantment.PROTECTION) {
+                if (rune == Enchantment.PROTECTION) {
                     event.setDamage(Math.max(0, event.getDamage() * 0.96));
                 }
             }
@@ -103,8 +103,8 @@ public final class ResonanceService implements Listener {
         if (!eligible(player)) {
             return;
         }
-        Rune rune = runeOf(event.getItem());
-        if (rune == null || rune.enchantment() != Enchantment.MENDING || !roll()) {
+        Enchantment rune = runeOf(event.getItem());
+        if (rune != Enchantment.MENDING || !roll()) {
             return;
         }
         proc(player, event.getItem());
@@ -128,11 +128,11 @@ public final class ResonanceService implements Listener {
         return ThreadLocalRandom.current().nextDouble() < chance;
     }
 
-    private Rune runeOf(ItemStack item) {
+    private Enchantment runeOf(ItemStack item) {
         if (item == null || !runes.hasRune(item)) {
             return null;
         }
-        return registry.get(runes.patternId(item));
+        return registry.enchantmentOf(item, runes);
     }
 
     private boolean isSharpnessFamily(Enchantment enchantment) {
