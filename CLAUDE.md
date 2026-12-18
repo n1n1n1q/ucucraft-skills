@@ -8,7 +8,7 @@ This file is the map for anyone (human or AI) extending the plugin. Read it befo
 
 Start with `docs/architecture.md` and the guide for the profession being changed. Ordinary enchantments cap at I. Runesmith trim levels and carved levels have separate rules. Skills checks Items tags and supplies the blacksmith service.
 
-[Architecture](docs/architecture.md) · [Profession guides](docs) · [Workspace map](https://github.com/n1n1n1q/ucucraft-map/blob/main/WORKSPACE_MAP.md)
+[Architecture](docs/architecture.md) · [Profession guides](docs) · [Workspace map](https://github.com/ucucraft/ucucraft-map/blob/main/WORKSPACE_MAP.md)
 
 ## Golden rules
 1. Reuse Paper/Adventure and the JDK. Don't reinvent what a standard library already does.
@@ -17,7 +17,7 @@ Start with `docs/architecture.md` and the guide for the profession being changed
 4. **Every user-facing string lives in `lang/*.yml`.** Never hardcode a message in Java.
 5. **Every tunable lives in `config.yml`.** Classes are code-registered but read numbers from config.
 6. The message prefix is the `prefix` key of the language file and is applied by `LangManager`. Never hardcode it.
-7. Action bars go through `util.ActionBars`, which marks the bar for the Weather season line. Follow the [plugin conventions](https://github.com/n1n1n1q/ucucraft-map/blob/main/CONVENTIONS.md).
+7. Action bars go through `util.ActionBars`, which marks the bar for the Weather season line. Follow the [plugin conventions](https://github.com/ucucraft/ucucraft-map/blob/main/CONVENTIONS.md).
 
 Stock configs and language files from 0.1.0 and 0.2.0 update automatically. Customized files keep their values. Check the shipped config for balance changes. Existing player profiles keep their class and level.
 
